@@ -1,0 +1,12 @@
+Position;Kurztext;Menge;Einheit
+01.001;Oberboden abtragen, 30 cm;180;m2
+01.002;Schottertragschicht 0/45, 30 cm;36;m3
+02.001;Sauberkeitsschicht C8/10, 5 cm;99;m2
+02.002;Perimeterdämmung XPS 120 mm;99;m2
+02.003;Bodenplatte C25/30, XC2, d = 25 cm;24,8;m3
+02.004;Betonstahl B500B für Bodenplatte;2,1;t
+03.001;Außenwand Kalksandstein 17,5 cm;205;m2
+03.002;Innenwand Kalksandstein 11,5 cm;74;m2
+04.001;Filigrandecke über EG, d = 20 cm, Ortbeton C25/30;92;m2
+05.001;Fenster Kunststoff dreifach verglast;14;Stück
+05.002;Haustür Aluminium;1;Stück

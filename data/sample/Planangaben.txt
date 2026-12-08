@@ -1,0 +1,5 @@
+Planangaben – Haus Lindenweg (frei erfunden)
+
+Grundriss EG, Blatt 1: Wohnen/Essen 38,5 m2, Küche 12,0 m2, Arbeitszimmer 10,5 m2, Gäste-WC 3,2 m2, Hauswirtschaftsraum 8,4 m2. Haustür lichte Breite 1,10 m.
+Grundriss OG, Blatt 2: Schlafen 16,8 m2, Kind 1 14,2 m2, Kind 2 14,2 m2, Bad 11,6 m2.
+Schnitt A-A, Blatt 3: lichte Raumhöhe EG 2,60 m, OG 2,50 m. Bodenplatte d = 25 cm. Decke über EG d = 20 cm.

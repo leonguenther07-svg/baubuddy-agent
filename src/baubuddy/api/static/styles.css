@@ -1,0 +1,38 @@
+:root{--bg:#f5f6f8;--card:#fff;--ink:#101828;--mut:#667085;--line:#e4e7ec;--acc:#1f4fd8;--side:#0f1b33;--hi:#c4281c;--mid:#b86e00;--lo:#067647}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b24;--ink:#eef1f6;--mut:#98a2b3;--line:#2a3140;--acc:#5b86f7;--side:#0a0f1a;--hi:#ff7a70;--mid:#f5b04a;--lo:#47cd89}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+aside{background:var(--side);color:#fff;padding:20px 12px;display:flex;flex-direction:column}
+.brand{font-weight:700;font-size:16px;padding:0 10px 22px}.brand small{display:block;font-weight:400;opacity:.65;font-size:12px}
+nav{display:grid;gap:4px}nav button{background:none;border:0;color:#c9d2e6;text-align:left;padding:10px;border-radius:8px;font:inherit;cursor:pointer}
+nav button[aria-current=true]{background:#ffffff1c;color:#fff;font-weight:600}
+.side-foot{margin-top:auto;font-size:11.5px;color:#98a2b3;padding:10px;line-height:1.6}
+main{padding:22px 26px;min-width:0}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.actions{display:flex;gap:8px}
+h1{font-size:21px;margin:0}h2{font-size:14px;margin:0 0 12px}.n{color:var(--mut);font-size:12.5px}
+.b{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer}
+.b.p{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}button:disabled{opacity:.5;cursor:default}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px;min-width:0}
+#status{min-height:18px;margin-bottom:6px}
+#chat{height:60vh;overflow:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.m{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 13px;max-width:100%;overflow-wrap:anywhere}
+.m.u{align-self:flex-end;background:var(--acc);color:#fff;max-width:85%;white-space:pre-wrap}
+.m p{margin:0 0 8px}.m p:last-child{margin:0}.m h3{font-size:14px;margin:10px 0 6px}.m ul,.m ol{margin:4px 0 8px;padding-left:20px}.m pre{white-space:pre-wrap;font-size:12.5px}
+.m code{font-size:12.5px;background:var(--card);padding:1px 4px;border-radius:4px}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:420px;background:var(--card);margin:6px 0}
+th{text-align:left;color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}th,td{border:1px solid var(--line);padding:7px 9px;vertical-align:top}
+.copy{font:inherit;font-size:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:3px 9px;margin:2px 0 8px;cursor:pointer}
+.g{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);min-width:460px}
+.track{position:relative;height:22px}.bar{position:absolute;top:4px;height:14px;border-radius:4px;background:var(--acc)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:11.5px;font-weight:600;border:1px solid currentColor;border-radius:99px;padding:1px 9px;white-space:nowrap;color:var(--mut)}
+.tag.ok{color:var(--lo)}.tag.warn{color:var(--hi)}.tag.run{color:var(--mid)}
+.warnbox{margin-top:8px;font-size:12.5px;color:var(--hi)}
+form{display:flex;gap:8px}input[type=text]{flex:1;min-width:0;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.chips button{font:inherit;font-size:12.5px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 13px;cursor:pointer}
+#drop{display:block;border:2px dashed var(--line);border-radius:10px;padding:30px;text-align:center;cursor:pointer}#drop.over{border-color:var(--acc)}
+.doc{padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.doc b{margin-right:10px}.doc small{color:var(--mut)}
+.doc button{font:inherit;font-size:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:2px 9px;margin-left:8px;cursor:pointer}
+.doc pre{white-space:pre-wrap;font-size:12.5px;background:var(--bg);padding:10px;border-radius:8px}
+@media(max-width:800px){body{display:block}aside{padding:12px}.brand{padding-bottom:8px}nav{display:flex;overflow-x:auto}.side-foot{display:none}main{padding:14px}#chat{height:55vh}}

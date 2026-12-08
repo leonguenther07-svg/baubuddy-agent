@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BauBuddy – Dokumenten-Agent für die Baustelle</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <aside>
+    <div class="brand">BauBuddy<small id="mode">verbinde …</small></div>
+    <nav id="nav">
+      <button data-v="ask">Assistent</button>
+      <button data-v="files">Unterlagen</button>
+    </nav>
+    <div class="side-foot" id="sideinfo"></div>
+  </aside>
+  <main>
+    <div class="top">
+      <div><h1 id="title">Assistent</h1><div class="n" id="count">Keine Unterlagen geladen</div></div>
+      <div class="actions">
+        <button class="b" id="newchat" type="button">Neuer Chat</button>
+        <button class="b" id="demo" type="button">Beispielprojekt laden</button>
+      </div>
+    </div>
+    <div class="n" id="status" role="status"></div>
+
+    <section id="ask">
+      <div class="card">
+        <div id="chat" aria-live="polite"></div>
+        <div class="chips" id="chips"></div>
+        <form id="f">
+          <input type="text" id="q" placeholder="Frage zur Baustelle …" autocomplete="off" maxlength="4000">
+          <button class="b p" id="send">Fragen</button>
+          <button class="b" type="button" id="stop" hidden>Stopp</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="files">
+      <div class="card">
+        <h2>Projektunterlagen</h2>
+        <label id="drop">Pläne, Leistungsverzeichnis, Bauzeitenplan oder Protokolle hier ablegen oder antippen
+          <div class="n">PDF (mit Text), Excel, CSV, TXT, MD – max. 25 MB je Datei</div>
+          <input id="file" type="file" multiple hidden accept=".pdf,.xlsx,.xlsm,.csv,.txt,.md">
+        </label>
+        <div id="docs"></div>
+        <p class="n">Die Unterlagen werden auf dem Server in einer lokalen Vektordatenbank (Chroma) gespeichert.
+          Zum Beantworten werden relevante Textauszüge an Claude gesendet.</p>
+      </div>
+    </section>
+    <p class="n" id="foot">KI-Antworten am Original prüfen.</p>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

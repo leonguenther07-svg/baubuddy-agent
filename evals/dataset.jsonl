@@ -1,0 +1,14 @@
+{"question": "Welche Betongüte hat die Bodenplatte?", "must_contain": ["C25/30"], "expected_tool": "lookup_lv_position"}
+{"question": "Wie dick ist die Bodenplatte?", "must_contain": ["25 cm"], "expected_tool": null}
+{"question": "Welche Farbe haben die Fenster außen?", "must_contain": ["anthrazit", "7016"], "expected_tool": "search_documents"}
+{"question": "Welche Farbe haben die Fenster innen?", "must_contain": ["weiß"], "expected_tool": "search_documents"}
+{"question": "Wann ist das Mauerwerk EG fertig?", "must_contain": ["04.12.2026", "11.12.2026"], "expected_tool": "get_schedule"}
+{"question": "Hat die Verzögerung beim Mauerwerk EG Auswirkungen auf andere Vorgänge?", "must_contain": ["Decke über EG", "07.12.2026"], "expected_tool": "check_schedule_conflicts"}
+{"question": "Welche Punkte sind noch offen?", "must_contain": ["Haustür", "Fensteraufmaß", "Frau Muster"], "expected_tool": "list_open_points"}
+{"question": "Wie viele Fenster sind ausgeschrieben?", "must_contain": ["14"], "expected_tool": "lookup_lv_position"}
+{"question": "Wie groß ist das Wohnen/Essen im EG?", "must_contain": ["38,5"], "expected_tool": "search_documents"}
+{"question": "Welche lichte Raumhöhe hat das OG?", "must_contain": ["2,50"], "expected_tool": "search_documents"}
+{"question": "Welche Heizung ist geplant?", "must_contain": ["Wärmepumpe"], "expected_tool": "search_documents"}
+{"question": "Wer liefert die Treppe?", "must_contain": ["keinen ausreichenden Beleg"], "expected_tool": null}
+{"question": "Welche Dachneigung hat das Haus?", "must_contain": ["38"], "expected_tool": "search_documents"}
+{"question": "Erstelle einen Zeitplan als Tabelle.", "must_contain": ["```zeitplan", "Fenstereinbau"], "expected_tool": "get_schedule"}
