@@ -33,10 +33,23 @@ class Settings(BaseSettings):
     # --- Agent --------------------------------------------------------------
     baubuddy_max_iterations: int = 8
 
+    # --- Web-App ------------------------------------------------------------
+    # Ist ein Passwort gesetzt, fragt die Web-App per HTTP-Basic-Auth danach
+    # (Benutzername beliebig). Für jede öffentlich erreichbare Installation setzen!
+    baubuddy_access_password: str | None = None
+    # Beispielprojekt beim Start laden, falls noch keine Unterlagen vorhanden sind
+    baubuddy_load_sample_on_start: bool = False
+    # Ablage für heruntergeladene Embedding-Modelle (Standard: <data_dir>/models)
+    baubuddy_model_cache_dir: Path | None = None
+
     # --- LangSmith (wird von langsmith direkt aus der Umgebung gelesen) -----
     langsmith_tracing: bool = False
     langsmith_api_key: str | None = None
     langsmith_project: str = "baubuddy-agent"
+
+    @property
+    def model_cache_dir(self) -> Path:
+        return self.baubuddy_model_cache_dir or self.baubuddy_data_dir / "models"
 
     @property
     def chroma_dir(self) -> Path:

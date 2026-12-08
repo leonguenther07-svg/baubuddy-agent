@@ -40,7 +40,7 @@ class DocumentStore:
         embeddings = build_embeddings(
             self.settings.baubuddy_embeddings,
             self.settings.baubuddy_embedding_model,
-            str(self.settings.baubuddy_data_dir / "models"),
+            str(self.settings.model_cache_dir),
         )
         self._vectors = Chroma(
             collection_name=f"{self.settings.baubuddy_collection}_{self.settings.baubuddy_embeddings}",

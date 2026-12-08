@@ -28,6 +28,7 @@ Fundstellen**.
 - [Funktionen](#funktionen)
 - [Architektur](#architektur)
 - [Schnellstart](#schnellstart)
+- [Online nutzen (Web-App im Internet)](#online-nutzen-web-app-im-internet)
 - [Nutzung](#nutzung)
 - [Tracing mit LangSmith](#tracing-mit-langsmith)
 - [Evaluation](#evaluation)
@@ -143,6 +144,29 @@ cp .env.example .env   # Keys eintragen
 docker compose up --build
 ```
 
+## Online nutzen (Web-App im Internet)
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/leonguenther07-svg/baubuddy-agent)
+
+1. Auf den Button klicken und mit GitHub bei [Render](https://render.com) anmelden.
+2. Render liest `render.yaml` und fragt drei Werte ab:
+   - `ANTHROPIC_API_KEY` – dein Claude-API-Key
+   - `BAUBUDDY_ACCESS_PASSWORD` – ein selbst gewähltes Passwort für die Web-App
+   - `LANGSMITH_API_KEY` – für das Tracing (optional)
+3. **Deploy Blueprint** klicken. Nach dem Build (einige Minuten) ist die App unter
+   `https://baubuddy-xxxx.onrender.com` erreichbar. Der Browser fragt nach dem Passwort
+   (Benutzername beliebig); das Beispielprojekt ist bereits geladen.
+
+Hinweise:
+
+- **Passwort unbedingt setzen** – sonst kann jeder mit dem Link deinen API-Key verbrauchen.
+- Im kostenlosen Tarif schläft der Dienst nach 15 Minuten ohne Nutzung ein; der erste Aufruf
+  danach dauert etwa eine Minute. Hochgeladene Dateien gehen bei einem Neustart verloren
+  (kein dauerhafter Speicher im Free-Tarif). Reicht der Arbeitsspeicher (512 MB) nicht,
+  in den Render-Einstellungen auf *Starter* wechseln.
+- Das Docker-Image läuft genauso auf jeder anderen Plattform, die Container ausführt
+  (Railway, Fly.io, Azure Container Apps …); der Port wird über `$PORT` übernommen.
+
 ## Nutzung
 
 ### Web-App
@@ -256,6 +280,7 @@ baubuddy-agent/
 ├── tests/                    # pytest (laufen ohne API-Key)
 ├── docs/architecture.md
 ├── langgraph.json            # LangGraph Studio / Server
+├── render.yaml               # Deploy-Konfiguration für Render
 ├── Dockerfile, docker-compose.yml, Makefile
 └── .github/workflows/ci.yml  # Lint + Tests
 ```

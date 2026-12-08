@@ -1,0 +1,23 @@
+# Render Blueprint – Deploy per Klick: https://render.com/deploy?repo=https://github.com/leonguenther07-svg/baubuddy-agent
+services:
+  - type: web
+    name: baubuddy
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/health
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false            # wird beim Deploy abgefragt
+      - key: BAUBUDDY_ACCESS_PASSWORD
+        sync: false            # Passwort für die Web-App
+      - key: LANGSMITH_API_KEY
+        sync: false
+      - key: LANGSMITH_TRACING
+        value: "true"
+      - key: LANGSMITH_PROJECT
+        value: baubuddy-agent
+      - key: BAUBUDDY_MODEL
+        value: claude-opus-5-5
+      - key: BAUBUDDY_LOAD_SAMPLE_ON_START
+        value: "true"

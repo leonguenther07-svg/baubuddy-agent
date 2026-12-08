@@ -2,15 +2,18 @@
 
 from __future__ import annotations
 
+import base64
+import binascii
 import json
 import logging
+import secrets
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated
 
 import anthropic
-from fastapi import FastAPI, File, HTTPException, UploadFile
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -34,11 +37,43 @@ def bot() -> BauBuddy:
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    bot()
+    b = bot()
+    if b.settings.baubuddy_load_sample_on_start and not b.store.documents():
+        b.store.add_directory(PROJECT_ROOT / "data" / "sample")
+        log.info("Beispielprojekt geladen")
     yield
 
 
 app = FastAPI(title="BauBuddy", version=__version__, lifespan=lifespan)
+
+# Ohne Passwort erreichbar, damit Hosting-Plattformen den Dienst prüfen können
+PUBLIC_PATHS = {"/api/health"}
+
+
+def _password_ok(header: str | None, password: str) -> bool:
+    if not header or not header.lower().startswith("basic "):
+        return False
+    try:
+        decoded = base64.b64decode(header[6:]).decode("utf-8")
+    except (binascii.Error, UnicodeDecodeError):
+        return False
+    _, _, given = decoded.partition(":")
+    return secrets.compare_digest(given.encode(), password.encode())
+
+
+@app.middleware("http")
+async def require_password(request: Request, call_next):
+    password = bot().settings.baubuddy_access_password
+    needs_auth = password and request.url.path not in PUBLIC_PATHS
+    if needs_auth and not _password_ok(request.headers.get("authorization"), password):
+        return Response(
+            "Passwort erforderlich.",
+            status_code=401,
+            headers={"WWW-Authenticate": 'Basic realm="BauBuddy", charset="UTF-8"'},
+        )
+    return await call_next(request)
+
+
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
