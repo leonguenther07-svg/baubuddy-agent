@@ -167,6 +167,14 @@ Hinweise:
 - Das Docker-Image läuft genauso auf jeder anderen Plattform, die Container ausführt
   (Railway, Fly.io, Azure Container Apps …); der Port wird über `$PORT` übernommen.
 
+### Browser-Demo ohne Server
+
+`web-artifact/index.html` ist eine eigenständige Browser-Version des Agenten
+(dieselben sechs Tools, derselbe Prompt, dieselbe Zitatprüfung), die als Claude-Artifact
+läuft: [BauBuddy Agent auf claude.ai](https://claude.ai/artifact/MLrAgr7irx2wjomrwGDPmb).
+Sie nutzt **kein** LangGraph, keine Vektordatenbank (Stichwortsuche statt Embeddings) und
+kein LangSmith-Tracing – die vollständige Architektur ist die Python-Anwendung oben.
+
 ## Nutzung
 
 ### Web-App
@@ -281,6 +289,7 @@ baubuddy-agent/
 ├── docs/architecture.md
 ├── langgraph.json            # LangGraph Studio / Server
 ├── render.yaml               # Deploy-Konfiguration für Render
+├── web-artifact/index.html   # Browser-Demo als Claude-Artifact
 ├── Dockerfile, docker-compose.yml, Makefile
 └── .github/workflows/ci.yml  # Lint + Tests
 ```
