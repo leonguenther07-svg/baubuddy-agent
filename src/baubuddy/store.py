@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import json
 import threading
+from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -22,6 +24,8 @@ from baubuddy.ingestion.loaders import SUPPORTED_SUFFIXES, SourceDocument, load_
 from baubuddy.ingestion.splitter import chunk_document
 from baubuddy.keyword_index import KeywordIndex
 
+MAX_PER_SOURCE = 2  # Trefferplätze je Dokument, bevor andere Dokumente an der Reihe sind
+
 
 @dataclass
 class SearchHit:
@@ -30,6 +34,17 @@ class SearchHit:
     location: str
     text: str
     score: float
+
+
+def _spread_sources(ranked: list[str], source_of: Callable[[str], str | None], k: int) -> list[str]:
+    """Erst höchstens MAX_PER_SOURCE Treffer je Dokument, danach auffüllen. Sonst verdrängt ein
+    langes LV die übrigen Unterlagen, und Widersprüche zwischen Dokumenten blieben unbemerkt."""
+    seen: Counter[str | None] = Counter()
+    first, rest = [], []
+    for i in ranked:
+        seen[source_of(i)] += 1
+        (first if seen[source_of(i)] <= MAX_PER_SOURCE else rest).append(i)
+    return (first + rest)[:k]
 
 
 class DocumentStore:
@@ -143,7 +158,8 @@ class DocumentStore:
         for ranking in (by_meaning, keywords.search(query, pool)):
             for rank, i in enumerate(ranking):
                 scores[i] = scores.get(i, 0.0) + 1 / (60 + rank)
-        best = sorted((i for i in scores if i in by_id), key=scores.__getitem__, reverse=True)[:k]
+        ranked = sorted((i for i in scores if i in by_id), key=scores.__getitem__, reverse=True)
+        best = _spread_sources(ranked, lambda i: by_id[i][1].get("source"), k)
         return [
             SearchHit(
                 source=by_id[i][1].get("source", "?"),

@@ -1,0 +1,15 @@
+{"question": "Wie dick ist die Bodenplatte im Erdgeschoss und aus welchem Beton ist sie?", "must_contain": ["C 30/37|C30/37", "30 cm", "35 cm"], "expected_tool": null, "kind": "Ganzer Satz"}
+{"question": "ey wie dik is die bodenplate im eg un was fürn beton", "must_contain": ["C 30/37|C30/37", "30 cm", "35 cm"], "expected_tool": null, "kind": "Tippfehler, Umgangssprache"}
+{"question": "Bodenplatte EG Dicke Beton", "must_contain": ["C 30/37|C30/37", "30 cm", "35 cm"], "expected_tool": null, "kind": "Stichworte"}
+{"question": "Wann sollte die Decke über dem Erdgeschoss fertig sein, und welcher Termin gilt laut Protokoll?", "must_contain": ["18.09.2026", "02.10.2026"], "expected_tool": null, "kind": "Ganzer Satz"}
+{"question": "wan is die deke überm erdgeschos fertich, hat sich da was verschobn?", "must_contain": ["18.09.2026", "02.10.2026"], "expected_tool": null, "kind": "Tippfehler, Umgangssprache"}
+{"question": "Decke über EG Termin Soll neu", "must_contain": ["18.09.2026", "02.10.2026"], "expected_tool": null, "kind": "Stichworte"}
+{"question": "Welcher Bodenbelag ist für die Bücherei vorgesehen?", "must_contain": ["Teppichfliesen", "Petrol"], "expected_tool": null, "kind": "Ganzer Satz"}
+{"question": "was kommt inner büchrei aufn boden", "must_contain": ["Teppichfliesen", "Petrol"], "expected_tool": null, "kind": "Tippfehler, Umgangssprache"}
+{"question": "Bücherei Boden", "must_contain": ["Teppichfliesen", "Petrol"], "expected_tool": null, "kind": "Stichworte"}
+{"question": "In welcher Höhe wurde der Nachtrag für den Felsaushub anerkannt?", "must_contain": ["13.250"], "expected_tool": null, "kind": "Ganzer Satz"}
+{"question": "was ham die fürn felsaushup nachtrag jez anerkannt", "must_contain": ["13.250"], "expected_tool": null, "kind": "Tippfehler, Umgangssprache"}
+{"question": "Nachtrag Fels Betrag", "must_contain": ["13.250"], "expected_tool": null, "kind": "Stichworte"}
+{"question": "Was kostet der Aufzug laut den Unterlagen?", "must_contain": ["keinen ausreichenden Beleg|keine Angabe|keine Information|nicht angegeben|nicht enthalten|nicht hervor|nicht aufgeführt|nicht genannt|keine Kosten|keinen Preis|keine Preis"], "expected_tool": null, "kind": "Ganzer Satz"}
+{"question": "was kostn der aufzuch", "must_contain": ["keinen ausreichenden Beleg|keine Angabe|keine Information|nicht angegeben|nicht enthalten|nicht hervor|nicht aufgeführt|nicht genannt|keine Kosten|keinen Preis|keine Preis"], "expected_tool": null, "kind": "Tippfehler, Umgangssprache"}
+{"question": "Aufzug Preis", "must_contain": ["keinen ausreichenden Beleg|keine Angabe|keine Information|nicht angegeben|nicht enthalten|nicht hervor|nicht aufgeführt|nicht genannt|keine Kosten|keinen Preis|keine Preis"], "expected_tool": null, "kind": "Stichworte"}

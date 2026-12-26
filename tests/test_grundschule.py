@@ -4,8 +4,10 @@ from datetime import date
 
 import pytest
 
+from baubuddy.agent.verification import verify_quotes
 from baubuddy.domain import lv_positions, open_points, schedule_conflicts, schedule_tasks
 from baubuddy.ingestion.loaders import load_path
+from baubuddy.ingestion.splitter import chunk_document
 from baubuddy.store import DocumentStore
 from baubuddy.tools import build_tools
 
@@ -56,3 +58,41 @@ def test_search_finds_exact_identifiers(settings):
     search = next(t for t in build_tools(store) if t.name == "search_documents")
     assert "Teppichfliesen, Farbton Petrol" in search.invoke({"query": "Bodenbelag Raum 1.09"})
     assert "13.250 Euro" in search.invoke({"query": "Nachtrag 03 Felsaushub anerkannt"})
+
+
+def test_typical_quotes_are_verifiable(settings):
+    """Mengen und umgebrochene Tabellenzellen lösten falsche Warnungen "nicht belegt" aus."""
+    store = DocumentStore(settings)
+    store.add_directory(SCHOOL)
+    tools = {t.name: t for t in build_tools(store)}
+    evidence = "\n".join(
+        [
+            tools["lookup_lv_position"].invoke({"position": "10.1"}),
+            tools["search_documents"].invoke({"query": "Riss Außenwand Achse C/4", "doc_type": "protokoll"}),
+        ]
+    )
+    answer = (
+        'Auszug: "10.1.  Betonstabstahl B500B, alle Durchmesser … 68,50 t" (LV, Seite 8)\n'
+        'Auszug: "13.01 Riss in Außenwand Achse C/4: nicht tragwerksrelevant, wurde mit Epoxidharz verpresst." (P)'
+    )
+    assert verify_quotes(answer, evidence)["unverified"] == []
+    wrong = 'Auszug: "10.1.  Betonstabstahl B500B, alle Durchmesser … 86,50 t" (LV, Seite 8)'
+    assert verify_quotes(wrong, evidence)["verified"] == 0
+
+
+def test_search_covers_several_documents(settings):
+    """Ein langes LV darf die anderen Unterlagen nicht verdrängen: Raumbuch und Plan nennen
+    für dieselbe Tür verschiedene Klassen, das fällt nur auf, wenn beide gefunden werden."""
+    store = DocumentStore(settings)
+    store.add_directory(SCHOOL)
+    found = " ".join(h.text for h in store.search("Brandschutztür Treppenhaus 1 Erdgeschoss", k=8))
+    assert "T90-RS" in found and "TH1: T30-RS" in found
+
+
+def test_only_table_headers_are_repeated(docs):
+    chunks = {d.name: chunk_document(d, 480, 120) for d in docs}
+    pdf = chunks["LV_Los03_Rohbauarbeiten.pdf"]
+    assert sum(c.text.startswith("Projekt:") for c in pdf) == 1  # erste Seite nicht vor jedem Abschnitt
+    assert max(len(c.text) for c in pdf) < 600
+    table = chunks["LV_Los05_Dach_Fassade_Fenster.xlsx"]
+    assert all(c.text.startswith("Position;Kurztext") for c in table)

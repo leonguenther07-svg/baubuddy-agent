@@ -12,7 +12,7 @@ from typing import Literal
 
 from langchain_core.tools import BaseTool, tool
 
-from baubuddy.domain import fmt, lv_positions, open_points, schedule_conflicts, schedule_tasks
+from baubuddy.domain import LVPosition, fmt, lv_positions, open_points, schedule_conflicts, schedule_tasks
 from baubuddy.store import DocumentStore, SearchHit
 
 DocTypeFilter = Literal[
@@ -25,6 +25,10 @@ NO_DOCS = "Es sind keine Unterlagen geladen. Bitte zuerst Dokumente hochladen."
 
 def _quote(text: str, citation: str) -> str:
     return f'Auszug: "{text}" ({citation})'
+
+
+def _separate_quantity(p: LVPosition) -> str:
+    return f" … {p.quantity} {p.unit}" if p.quantity and p.quantity not in p.line.text else ""
 
 
 def _with_locations(store: DocumentStore, hit: SearchHit) -> str:
@@ -94,9 +98,10 @@ def build_tools(store: DocumentStore) -> list[BaseTool]:
             return "Keine passende LV-Position gefunden."
         with_details = len(positions) <= MAX_LONG_TEXTS
         return "\n".join(
-            f"Pos. {p.position}: {p.text}"
-            + (f" | Menge: {p.quantity} {p.unit}" if p.quantity else "")
-            + f"\n  {_quote(p.line.text, p.line.citation)}"
+            f"Pos. {p.position}"
+            + (f", Menge {p.quantity} {p.unit}" if p.quantity else "")
+            # Steht die Menge in einer eigenen Zeile (PDF), gehört sie mit ins Zitat
+            + f"\n  {_quote(p.line.text + _separate_quantity(p), p.line.citation)}"
             + ("\n  Langtext: " + "\n  ".join(p.details) if with_details and p.details else "")
             for p in positions
         )

@@ -133,6 +133,34 @@ def _without_running_titles(pages: list[list[str]]) -> list[list[str]]:
     ]
 
 
+# Punkt einer Protokolltabelle: "12.02  Text  Zuständig  Termin  Status"
+PROTOCOL_ROW = re.compile(
+    r"^(\d{1,3}\.\d{1,2})\s{2,}(.+?)\s{2,}(\S.*?)\s{2,}(\d{1,2}\.\d{1,2}\.\d{4}|KW\s?\d+|laufend|sofort|-|–)"
+    r"\s{2,}(offen|in Arbeit|erledigt|Info)$",
+    re.I,
+)
+
+
+def _join_wrapped_rows(text: str) -> str:
+    """Bricht der Text einer Protokollzeile um, stünden Zuständigkeit und Termin sonst mitten im
+    Satz. Folgezeilen (einspaltig) wandern deshalb zurück in die Textspalte ihres Punkts."""
+    rows: list[str] = []
+    in_table = False
+    for line in text.splitlines():
+        if PROTOCOL_ROW.match(line):
+            in_table = True
+        elif in_table and "  " not in line:
+            number, body, *rest = PROTOCOL_ROW.match(rows[-1]).groups()
+            if not body.endswith("."):  # sonst ist der Punkt fertig und es folgt normaler Text
+                rows[-1] = "  ".join([number, f"{body} {line}", *rest])
+                continue
+            in_table = False
+        else:
+            in_table = False
+        rows.append(line)
+    return "\n".join(rows)
+
+
 def _load_pdf(data: bytes) -> list[Section]:
     from pypdf import PdfReader
 
@@ -207,6 +235,9 @@ def load_bytes(name: str, data: bytes) -> SourceDocument:
         raise ValueError(f"{name}: kein lesbarer Text gefunden (gescanntes PDF?).")
     doc = SourceDocument(name=name, doc_type="sonstiges", sections=sections)
     doc.doc_type = classify(name, doc.full_text)
+    if doc.doc_type == "protokoll":
+        for section in doc.sections:
+            section.text = _join_wrapped_rows(section.text)
     return doc
 
 

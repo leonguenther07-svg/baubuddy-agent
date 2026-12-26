@@ -22,10 +22,14 @@ _STOP = frozenset(
     )
 )
 
+# In Plänen und Raumbüchern stehen Kürzel, in Fragen und Texten das ganze Wort
+_FLOOR_RE = re.compile(r"\b(erd|ober|unter|keller|dach)gescho(?:ss|ß)(?:es)?\b")
+
 
 def tokenize(text: str) -> list[str]:
     tokens = []
-    for word in _WORD_RE.findall(text.lower()):
+    text = _FLOOR_RE.sub(lambda m: m[1][0] + "g", text.lower())
+    for word in _WORD_RE.findall(text):
         if word in _STOP:
             continue
         if word.isalpha() and len(word) > 5:  # einfache Beugung: Bodenplatten → Bodenplatt

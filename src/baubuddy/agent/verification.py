@@ -19,7 +19,7 @@ class Verification(TypedDict):
 
 
 def normalize(text: str) -> str:
-    text = text.lower().replace("**", "")
+    text = text.lower().replace("**", "").replace("²", "2").replace("³", "3")
     text = re.sub(r'[„“”"»«|;]', " ", text)
     return re.sub(r"\s+", " ", text).strip()
 

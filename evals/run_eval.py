@@ -1,7 +1,7 @@
 """Evaluation des BauBuddy-Agenten mit LangSmith.
 
 Voraussetzungen: Key des Sprachmodells und LANGSMITH_API_KEY in .env. Aufruf:
-`python evals/run_eval.py [--model NAME] [--project grundschule|lindenweg] [--prompt standard|einfach]`.
+`python evals/run_eval.py [--model NAME] [--project grundschule|lindenweg|formulierungen] [--prompt standard|einfach]`.
 
 Je Lauf entsteht ein eigenes Experiment in LangSmith (dort nebeneinander vergleichbar) und
 eine Datei `evals/results/<projekt>_<modell>_<prompt>.json` mit allen Antworten und den Kennzahlen aus dem
@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import functools
 import json
+import re
 import statistics
 import time
 from pathlib import Path
@@ -28,9 +29,14 @@ from baubuddy.service import BauBuddy
 PROJECTS = {  # Name: (LangSmith-Dataset, Fragen, Unterlagen)
     "lindenweg": ("baubuddy-beispielprojekt", "dataset.jsonl", "sample"),
     "grundschule": ("baubuddy-grundschule", "dataset_grundschule.jsonl", "grundschule"),
+    # Dieselben 5 Fragen in je 3 Formulierungen: Kommt trotz Tippfehlern dieselbe Antwort?
+    "formulierungen": ("baubuddy-formulierungen", "dataset_formulierungen.jsonl", "grundschule"),
 }
 RESULTS_DIR = Path(__file__).with_name("results")
 MAX_SECONDS = 30
+MAX_RETRIES = 4  # Aussetzer des Anbieters wiederholen, aber als "retries" ausweisen
+RETRY_PAUSE = 20
+TRANSIENT = re.compile(r"429|50[0234]|RateLimit|time[d ]*out|UNAVAILABLE", re.I)
 CALLS_PER_QUESTION = 4  # Reserve je Frage: Tool-Runden plus Antwort
 
 
@@ -152,6 +158,7 @@ def summarize(model: str, experiment: str, rows: list[dict]) -> dict:
         "experiment": experiment,
         "questions": len(rows),
         "errors": len(rows) - len(done),
+        "retries": sum(r["retries"] or 0 for r in done),
         **{e.__name__: mean(e.__name__) for e in EVALUATORS},
         "seconds_median": round(statistics.median(seconds), 1) if seconds else None,
         "seconds_max": round(max(seconds), 1) if seconds else None,
@@ -189,10 +196,17 @@ def main() -> None:
     bot.store.add_directory(PROJECT_ROOT / "data" / PROJECTS[args.project][2])
 
     def target(inputs: dict) -> dict:
-        pacer.wait()
-        start = time.perf_counter()
-        result = bot.ask(inputs["question"])  # jede Frage in eigenem Thread
-        return {**result, "seconds": round(time.perf_counter() - start, 2)}
+        for retries in range(MAX_RETRIES + 1):
+            pacer.wait()
+            start = time.perf_counter()
+            try:
+                result = bot.ask(inputs["question"])  # jede Frage in eigenem Thread
+            except Exception as error:
+                if retries == MAX_RETRIES or not TRANSIENT.search(f"{type(error).__name__} {error}"):
+                    raise
+                time.sleep(RETRY_PAUSE)
+            else:
+                return {**result, "seconds": round(time.perf_counter() - start, 2), "retries": retries}
 
     results = client.evaluate(
         target,
@@ -215,6 +229,7 @@ def main() -> None:
                 "tools": out.get("tools"),
                 "verification": out.get("verification"),
                 "seconds": out.get("seconds"),
+                "retries": out.get("retries"),
                 "error": item["run"].error,
                 "scores": {r.key: r.score for r in item["evaluation_results"]["results"]},
             }

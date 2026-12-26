@@ -12,7 +12,7 @@ import re
 from dataclasses import dataclass, field
 from datetime import date, datetime
 
-from baubuddy.ingestion.loaders import SourceDocument
+from baubuddy.ingestion.loaders import PROTOCOL_ROW, SourceDocument
 
 DATE = r"\d{1,2}\.\d{1,2}\.\d{4}"
 
@@ -263,14 +263,6 @@ class OpenPoint:
     status: str = "offen"
 
 
-# Protokolltabelle: "12.02  Text  Zuständig  Termin  Status"; Folgezeilen gehören zum Text
-_POINT_RE = re.compile(
-    rf"^(\d{{1,3}}\.\d{{1,2}})\s{{2,}}(.+?)\s{{2,}}(\S.*?)\s{{2,}}({DATE}|KW\s?\d+|laufend|sofort|-|–)"
-    r"\s{2,}(offen|in Arbeit|erledigt|Info)$",
-    re.I,
-)
-
-
 @dataclass
 class ProtocolPoint:
     number: str
@@ -282,25 +274,22 @@ class ProtocolPoint:
 
 
 def _protocol_table(doc: SourceDocument) -> list[ProtocolPoint]:
-    points: list[ProtocolPoint] = []
-    page = None
-    for _, line in iter_lines([doc]):
-        if m := _POINT_RE.match(line.text):
-            points.append(ProtocolPoint(*m.groups(), line))
-            page = line.location
-        elif points and line.location == page and "  " not in line.text:
-            points[-1].text += " " + line.text
-            points[-1].line = Line(line.source, page, points[-1].line.text + " " + line.text)
-        else:
-            page = None  # Überschrift, Tabellenkopf oder neue Seite beendet den Punkt
-    return points
+    matches = ((PROTOCOL_ROW.match(line.text), line) for _, line in iter_lines([doc]))
+    return [ProtocolPoint(*m.groups(), line) for m, line in matches if m]
+
+
+def _point_line(point: ProtocolPoint) -> Line:
+    """Zitat eines Tabellenpunkts: Nummer und Text, ohne die übrigen Spalten."""
+    return Line(
+        point.line.source, f"{point.line.location}, Punkt {point.number}", f"{point.number}  {point.text}"
+    )
 
 
 def _protocol_lines(doc: SourceDocument) -> list[Line]:
     """Zeilen eines Protokolls; Tabellenpunkte als eine zusammengefasste Zeile."""
     points = _protocol_table(doc)
     if points:
-        return [Line(p.line.source, f"{p.line.location}, Punkt {p.number}", p.text) for p in points]
+        return [_point_line(p) for p in points]
     return [line for _, line in iter_lines([doc])]
 
 
@@ -333,7 +322,7 @@ def open_points(docs: list[SourceDocument]) -> list[OpenPoint]:
             responsible=p.responsible,
             due=None if p.due in "-–" else p.due,
             protocol_date=pdate,
-            line=Line(p.line.source, f"{p.line.location}, Punkt {p.number}", p.text),
+            line=_point_line(p),
             status=p.status.lower(),
         )
         for pdate, p in _latest_points(docs)

@@ -50,7 +50,9 @@ def chunk_document(doc: SourceDocument, size: int = 900, overlap: int = 150) -> 
     sections = [part for s in doc.sections for part in _split_long(s, size)]
     header = ""
     if doc.sections and doc.doc_type in {"leistungsverzeichnis", "bauzeitenplan"}:
-        header = doc.sections[0].text  # Tabellenkopf als Kontext in jeden Chunk
+        first = doc.sections[0].text
+        if ";" in first and "\n" not in first:  # Tabellenkopf als Kontext in jeden Chunk
+            header = first  # nicht bei PDFs: dort wäre das die ganze erste Seite
 
     chunks: list[Chunk] = []
     start = 0
