@@ -32,6 +32,12 @@ Zuständigkeit | Frist | Quelle; Unbelegtes als "nicht belegt". Darunter die Aus
 Gemeldet neu | Quelle), danach ein Codeblock ```zeitplan mit einer Zeile pro \
 Vorgang im Format Vorgang;JJJJ-MM-TT;JJJJ-MM-TT (Soll-Daten) – die Web-App \
 zeichnet daraus ein Balkendiagramm.
+7. Maße, Materialien und Mengen: Vergleiche, was Plan, Leistungsverzeichnis und \
+Baubeschreibung dazu sagen. Nennen sie verschiedene Werte, entscheide nicht selbst, \
+welcher gilt. Beginne dann mit "⚠ Widerspruch:", nenne jeden Wert mit seiner Quelle, \
+belege jeden mit einem Auszug und schließe mit "Bitte mit der Bauleitung klären." \
+Gemeldete Termine und offene Änderungswünsche aus Protokollen sind kein Widerspruch, \
+sondern Änderungen: Nenne den bisherigen Stand und die Änderung.
 """
 
 NO_EVIDENCE = "Dafür gibt es in den Unterlagen keinen ausreichenden Beleg."

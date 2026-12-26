@@ -7,12 +7,13 @@ prüfen kann.
 
 from __future__ import annotations
 
+from collections import Counter
 from typing import Literal
 
 from langchain_core.tools import BaseTool, tool
 
 from baubuddy.domain import fmt, lv_positions, open_points, schedule_conflicts, schedule_tasks
-from baubuddy.store import DocumentStore
+from baubuddy.store import DocumentStore, SearchHit
 
 DocTypeFilter = Literal[
     "leistungsverzeichnis", "bauzeitenplan", "protokoll", "plan", "baubeschreibung", "sonstiges"
@@ -23,6 +24,16 @@ NO_DOCS = "Es sind keine Unterlagen geladen. Bitte zuerst Dokumente hochladen."
 
 def _quote(text: str, citation: str) -> str:
     return f'Auszug: "{text}" ({citation})'
+
+
+def _with_locations(store: DocumentStore, hit: SearchHit) -> str:
+    """Stellt jeder Zeile eines Treffers ihre Fundstelle voran. Ein Treffer umfasst mehrere
+    Zeilen ("Zeile 1–12"); ohne Angabe je Zeile müsste das Modell selbst zählen."""
+    doc = store.get(hit.source)
+    sections = doc.sections if doc else []
+    count = Counter(s.text for s in sections)
+    location = {s.text: s.location for s in sections if count[s.text] == 1}
+    return "\n".join(f"[{location[t]}] {t}" if t in location else t for t in hit.text.splitlines())
 
 
 def build_tools(store: DocumentStore) -> list[BaseTool]:
@@ -48,7 +59,7 @@ def build_tools(store: DocumentStore) -> list[BaseTool]:
         if not hits:
             return "Keine Treffer."
         blocks = [
-            f"[{i}] Quelle: {h.source} | {h.location} | Typ: {h.doc_type} | Relevanz {h.score}\n{h.text}"
+            f"[{i}] Quelle: {h.source} | {h.location} | Typ: {h.doc_type} | Relevanz {h.score}\n{_with_locations(store, h)}"
             for i, h in enumerate(hits, 1)
         ]
         return "\n\n".join(blocks)

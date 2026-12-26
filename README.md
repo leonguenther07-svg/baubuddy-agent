@@ -15,7 +15,7 @@ Fundstellen**.
 | Baustein | Technologie |
 |---|---|
 | Agent-Framework | [LangGraph](https://langchain-ai.github.io/langgraph/) (eigener `StateGraph` mit Tool-Schleife und Verifikationsknoten) |
-| Sprachmodell | Claude (`claude-opus-5-5`) über `langchain-anthropic` |
+| Sprachmodell | Google Gemini (`gemini-3.5-flash-lite`) über `langchain-google-genai`, alternativ Claude über `langchain-anthropic` |
 | Vektordatenbank | [Chroma](https://www.trychroma.com/) (persistent, lokal) |
 | Embeddings | `fastembed` – mehrsprachiges Modell, läuft lokal (ONNX) |
 | Tracing & Evaluation | [LangSmith](https://smith.langchain.com/) |
@@ -51,6 +51,8 @@ Fundstellen**.
 - **Offene Punkte** aus Protokollen als Tabelle (Thema, Punkt, Zuständigkeit, Frist, Quelle).
 - **Zeitplan als Balkendiagramm** direkt im Chat.
 - **Rückfragen mit Gedächtnis** („Farbe der Fenster?“ → „Und innen?“) über den LangGraph-Checkpointer.
+- **Widersprüche melden**: Nennen Plan, LV und Baubeschreibung verschiedene Werte, zeigt BauBuddy
+  alle mit Quelle und verweist an die Bauleitung, statt selbst zu entscheiden.
 - **Ehrlich bei fehlenden Belegen**: „Dafür gibt es in den Unterlagen keinen ausreichenden Beleg.“
 
 ## Architektur
@@ -67,7 +69,7 @@ flowchart LR
 
     subgraph G["LangGraph StateGraph"]
         direction LR
-        S((START)) --> A[agent<br/>Claude + Tools]
+        S((START)) --> A[agent<br/>LLM + Tools]
         A -->|tool_calls| T[tools<br/>ToolNode]
         T --> A
         A -->|fertig| V[verify<br/>Zitatprüfung]
@@ -137,6 +139,23 @@ baubuddy serve
 
 Beim ersten Start lädt `fastembed` das Embedding-Modell (~220 MB) einmalig herunter.
 
+### Ohne Claude-Key (Google Gemini, kostenloses Kontingent)
+
+Key unter [aistudio.google.com/apikey](https://aistudio.google.com/apikey) erstellen und in `.env` umschalten:
+
+```dotenv
+BAUBUDDY_PROVIDER=google
+GOOGLE_API_KEY=...
+BAUBUDDY_MODEL=gemini-3.5-flash-lite
+```
+
+Das kostenlose Kontingent ist pro Modell, Minute und Tag begrenzt; eine Frage braucht meist 2–4
+Anfragen. Gemessen im Dezember 2026: `gemini-3.5-flash-lite` 15 Anfragen/Minute, `gemini-helium`
+nur 5/Minute und 20/Tag (reicht für etwa 7 Fragen am Tag). Laut den
+[Gemini-API-Bedingungen](https://ai.google.dev/gemini-api/terms) darf eine App, die anderen
+Nutzern im EWR bereitgestellt wird, nur die bezahlte Variante verwenden – der kostenlose Key
+ist also für die lokale Entwicklung gedacht.
+
 ### Mit Docker
 
 ```bash
@@ -150,7 +169,7 @@ docker compose up --build
 
 1. Auf den Button klicken und mit GitHub bei [Render](https://render.com) anmelden.
 2. Render liest `render.yaml` und fragt drei Werte ab:
-   - `ANTHROPIC_API_KEY` – dein Claude-API-Key
+   - `GOOGLE_API_KEY` – dein Gemini-API-Key (für andere Nutzer im EWR nur mit Abrechnung)
    - `BAUBUDDY_ACCESS_PASSWORD` – ein selbst gewähltes Passwort für die Web-App
    - `LANGSMITH_API_KEY` – für das Tracing (optional)
 3. **Deploy Blueprint** klicken. Nach dem Build (einige Minuten) ist die App unter
@@ -233,6 +252,9 @@ In `.env`:
 LANGSMITH_TRACING=true
 LANGSMITH_API_KEY=lsv2_...
 LANGSMITH_PROJECT=baubuddy-agent
+# Nur wenn das Konto nicht in der Standardregion (GCP US) liegt, sonst meldet LangSmith 403:
+# LANGSMITH_ENDPOINT=https://eu.api.smith.langchain.com    (EU)
+# LANGSMITH_ENDPOINT=https://aws.api.smith.langchain.com   (AWS US)
 ```
 
 Jede Frage erzeugt in LangSmith einen Trace `BauBuddy` mit:
@@ -244,19 +266,28 @@ Jede Frage erzeugt in LangSmith einen Trace `BauBuddy` mit:
 
 ## Evaluation
 
-`evals/dataset.jsonl` enthält Testfragen zum Beispielprojekt mit erwarteten Kernaussagen.
+`evals/dataset.jsonl` enthält 20 Testfragen zum Beispielprojekt mit erwarteten Kernaussagen.
 `evals/run_eval.py` legt daraus ein LangSmith-Dataset an und bewertet den Agenten mit
-drei Evaluatoren:
+sechs Evaluatoren:
 
 | Evaluator | Prüft |
 |---|---|
-| `contains_expected` | Alle erwarteten Kernaussagen (z. B. „C25/30“, „11.12.2026“) stehen in der Antwort |
+| `correct` | Antwort enthält **alle** erwarteten Kernaussagen (Ziel: ≥ 90 % der Fragen) |
+| `contains_expected` | Anteil der erwarteten Kernaussagen (z. B. „C25/30“, „11.12.2026“) in der Antwort |
+| `has_source` | Fachantwort enthält mindestens einen Auszug mit Quelle |
+| `in_time` | Antwort in unter 30 Sekunden |
 | `quotes_verified` | Anteil der wörtlich belegten Zitate |
 | `used_expected_tool` | Der Agent hat das fachlich richtige Tool verwendet |
 
 ```bash
 make ingest && make eval
+# Modelle vergleichen: je Modell ein eigenes Experiment
+python evals/run_eval.py --model gemini-3.5-flash-lite
+python evals/run_eval.py --model gemini-3.1-flash-lite
 ```
+
+`--rpm` (Standard 15) hält das Minutenlimit des Modells ein; die Wartezeit zählt nicht zur
+gemessenen Antwortzeit. Alle Antworten liegen zusätzlich unter `evals/results/<modell>.json`.
 
 Die Ergebnisse erscheinen in LangSmith unter *Datasets & Experiments* und sind zwischen
 Versionen (Prompt, Modell, Effort) vergleichbar.

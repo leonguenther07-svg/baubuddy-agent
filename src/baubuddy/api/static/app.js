@@ -161,6 +161,8 @@ async function ask(q) {
           const v = ev.data, ok = !v.unverified.length;
           meta.append(el("span", (ok ? "✓ " : "⚠ ") + v.verified + "/" + v.quotes + " Zitate wörtlich belegt", "tag " + (ok ? "ok" : "warn")));
           if (!ok) a.root.append(el("div", "Nicht wörtlich in den Unterlagen gefunden – bitte am Original prüfen: " + v.unverified.join(" | "), "warnbox"));
+        } else if (ev.type === "verification" && ev.data && tools.size && !/keinen ausreichenden Beleg/.test(text)) {
+          meta.append(el("span", "⚠ ohne wörtlichen Auszug – am Original prüfen", "tag warn"));
         } else if (ev.type === "done") {
           threadId = ev.thread_id; sessionStorage.setItem("baubuddy-thread", threadId);
         } else if (ev.type === "error") {
@@ -256,7 +258,9 @@ $("newchat").onclick = () => {
     $("mode").textContent = "KI-Agent: " + h.model;
     $("sideinfo").textContent = "LangGraph-Agent · Chroma-Vektor-DB (" + h.embeddings + ")" +
       (h.tracing ? " · LangSmith: " + h.langsmith_project : " · Tracing aus") +
-      (h.llm_configured ? "" : " · ⚠ ANTHROPIC_API_KEY fehlt");
+      (h.llm_configured ? "" : " · ⚠ kein Sprachmodell konfiguriert");
+    $("privacy").textContent = "Zum Beantworten werden relevante Textauszüge an " +
+      (h.provider === "google" ? "Google (Gemini)" : "Claude") + " gesendet.";
   } catch { $("mode").textContent = "Server nicht erreichbar"; }
   loadDocs();
 })();

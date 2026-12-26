@@ -1,11 +1,15 @@
-"""Prüfung, ob die Zitate ("Auszug: ...") wörtlich in den Tool-Ergebnissen stehen."""
+"""Prüfung, ob die Zitate ("Auszug: ...") wörtlich in den Tool-Ergebnissen stehen.
+
+Manche Modelle schreiben statt "Auszug: ..." eine Liste mit Zitaten (* "..." (Quelle)).
+Auch diese werden geprüft, sonst blieben erfundene Zitate dort unbemerkt.
+"""
 
 from __future__ import annotations
 
 import re
 from typing import TypedDict
 
-_QUOTE_RE = re.compile(r'Auszug:\s*[„"“»](.+?)[“”"«]\s*(?:\(|$)', re.M)
+_QUOTE_RE = re.compile(r'(?:Auszug:\**|^\s*(?:[*•-]|\d+\.))\s*[„"“»](.+?)[“”"«]\s*(?:\(|$)', re.M)
 
 
 class Verification(TypedDict):
@@ -25,7 +29,7 @@ def verify_quotes(answer: str, evidence: str) -> Verification:
     quotes = [m.group(1) for m in _QUOTE_RE.finditer(answer)]
     unverified = []
     for quote in quotes:
-        parts = [normalize(p) for p in re.split(r"…|\.\.\.", quote) if normalize(p)]
+        parts = [normalize(p) for p in re.split(r"\[?(?:…|\.\.\.)\]?", quote) if normalize(p)]
         if not parts or not all(p in corpus for p in parts):
             unverified.append(quote)
     return {"quotes": len(quotes), "verified": len(quotes) - len(unverified), "unverified": unverified}

@@ -12,3 +12,9 @@
 {"question": "Wer liefert die Treppe?", "must_contain": ["keinen ausreichenden Beleg"], "expected_tool": null}
 {"question": "Welche Dachneigung hat das Haus?", "must_contain": ["38"], "expected_tool": "search_documents"}
 {"question": "Erstelle einen Zeitplan als Tabelle.", "must_contain": ["```zeitplan", "Fenstereinbau"], "expected_tool": "get_schedule"}
+{"question": "Welche Dämmung kommt unter die Bodenplatte?", "must_contain": ["XPS", "120 mm"], "expected_tool": null}
+{"question": "Wie breit ist die Haustür?", "must_contain": ["1,10", "1,26"], "expected_tool": null}
+{"question": "Wie viel Betonstahl ist für die Bodenplatte ausgeschrieben?", "must_contain": ["2,1"], "expected_tool": "lookup_lv_position"}
+{"question": "Welche Farbe haben die Fliesen im Bad?", "must_contain": ["keinen ausreichenden Beleg"], "expected_tool": null}
+{"question": "Welcher Estrich wird eingebaut?", "must_contain": ["keinen ausreichenden Beleg"], "expected_tool": null}
+{"question": "wan is fenster einbau", "must_contain": ["01.03.2027"], "expected_tool": "get_schedule"}
