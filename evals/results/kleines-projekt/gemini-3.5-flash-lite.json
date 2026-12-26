@@ -39,7 +39,8 @@
         "in_time": 1.0,
         "quotes_verified": 1.0,
         "used_expected_tool": 1.0
-      }
+      },
+      "retries": 0
     },
     {
       "question": "Welche Farbe haben die Fenster innen?",
@@ -64,7 +65,8 @@
         "in_time": 1.0,
         "quotes_verified": 1.0,
         "used_expected_tool": 1.0
-      }
+      },
+      "retries": 0
     },
     {
       "question": "Wann ist das Mauerwerk EG fertig?",
@@ -90,7 +92,8 @@
         "in_time": 1.0,
         "quotes_verified": 1.0,
         "used_expected_tool": 1.0
-      }
+      },
+      "retries": 0
     },
     {
       "question": "Wie viele Fenster sind ausgeschrieben?",
@@ -115,7 +118,8 @@
         "in_time": 1.0,
         "quotes_verified": 1.0,
         "used_expected_tool": 1.0
-      }
+      },
+      "retries": 0
     },
     {
       "question": "wan is fenster einbau",
@@ -140,7 +144,8 @@
         "in_time": 1.0,
         "quotes_verified": 1.0,
         "used_expected_tool": 1.0
-      }
+      },
+      "retries": 0
     },
     {
       "question": "Welche Dämmung kommt unter die Bodenplatte?",
@@ -166,7 +171,8 @@
         "in_time": 1.0,
         "quotes_verified": 1.0,
         "used_expected_tool": null
-      }
+      },
+      "retries": 0
     },
     {
       "question": "Erstelle einen Zeitplan als Tabelle.",
@@ -192,7 +198,8 @@
         "in_time": 1.0,
         "quotes_verified": 1.0,
         "used_expected_tool": 1.0
-      }
+      },
+      "retries": 0
     },
     {
       "question": "Wie viel Betonstahl ist für die Bodenplatte ausgeschrieben?",
@@ -217,7 +224,8 @@
         "in_time": 1.0,
         "quotes_verified": 1.0,
         "used_expected_tool": 1.0
-      }
+      },
+      "retries": 0
     },
     {
       "question": "Wer liefert die Treppe?",
@@ -242,7 +250,8 @@
         "in_time": 1.0,
         "quotes_verified": null,
         "used_expected_tool": null
-      }
+      },
+      "retries": 0
     },
     {
       "question": "Welche Heizung ist geplant?",
@@ -267,7 +276,8 @@
         "in_time": 1.0,
         "quotes_verified": 1.0,
         "used_expected_tool": 1.0
-      }
+      },
+      "retries": 0
     },
     {
       "question": "Welche Dachneigung hat das Haus?",
@@ -292,7 +302,8 @@
         "in_time": 1.0,
         "quotes_verified": 1.0,
         "used_expected_tool": 1.0
-      }
+      },
+      "retries": 0
     },
     {
       "question": "Wie breit ist die Haustür?",
@@ -318,7 +329,8 @@
         "in_time": 1.0,
         "quotes_verified": 1.0,
         "used_expected_tool": null
-      }
+      },
+      "retries": 0
     },
     {
       "question": "Welche Betongüte hat die Bodenplatte?",
@@ -343,7 +355,8 @@
         "in_time": 1.0,
         "quotes_verified": 1.0,
         "used_expected_tool": 1.0
-      }
+      },
+      "retries": 0
     },
     {
       "question": "Wie dick ist die Bodenplatte?",
@@ -369,7 +382,8 @@
         "in_time": 1.0,
         "quotes_verified": 1.0,
         "used_expected_tool": null
-      }
+      },
+      "retries": 0
     },
     {
       "question": "Wie groß ist das Wohnen/Essen im EG?",
@@ -394,7 +408,8 @@
         "in_time": 1.0,
         "quotes_verified": 1.0,
         "used_expected_tool": 1.0
-      }
+      },
+      "retries": 0
     },
     {
       "question": "Welche Punkte sind noch offen?",
@@ -421,7 +436,8 @@
         "in_time": 1.0,
         "quotes_verified": 1.0,
         "used_expected_tool": 1.0
-      }
+      },
+      "retries": 0
     },
     {
       "question": "Welche lichte Raumhöhe hat das OG?",
@@ -446,7 +462,8 @@
         "in_time": 1.0,
         "quotes_verified": 1.0,
         "used_expected_tool": 1.0
-      }
+      },
+      "retries": 0
     },
     {
       "question": "Welcher Estrich wird eingebaut?",
@@ -471,7 +488,8 @@
         "in_time": 1.0,
         "quotes_verified": null,
         "used_expected_tool": null
-      }
+      },
+      "retries": 0
     },
     {
       "question": "Welche Farbe haben die Fenster außen?",
@@ -497,7 +515,8 @@
         "in_time": 1.0,
         "quotes_verified": 1.0,
         "used_expected_tool": 1.0
-      }
+      },
+      "retries": 0
     },
     {
       "question": "Welche Farbe haben die Fliesen im Bad?",
@@ -525,7 +544,8 @@
         "in_time": 1.0,
         "quotes_verified": null,
         "used_expected_tool": null
-      }
+      },
+      "retries": 0
     }
   ]
 }

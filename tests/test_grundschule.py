@@ -76,6 +76,13 @@ def test_typical_quotes_are_verifiable(settings):
         'Auszug: "13.01 Riss in Außenwand Achse C/4: nicht tragwerksrelevant, wurde mit Epoxidharz verpresst." (P)'
     )
     assert verify_quotes(answer, evidence)["unverified"] == []
+    table = "Pos.  Bauteil  Baustoff\nBP1  Bodenplatte EG  Stahlbeton C 30/37, XC4  d = 35 cm"
+    for quote in (
+        "Pos. BP1 | Bodenplatte EG | Stahlbeton C 30/37, XC4 | d = 35 cm",
+        "Bauteil Baustoff / BP1 Bodenplatte EG",
+    ):
+        assert verify_quotes(f'Auszug: "{quote}" (Statik, Seite 1)', table)["verified"] == 1
+    assert verify_quotes('Auszug: "Pos. BP1 | Bodenplatte OG" (Statik)', table)["verified"] == 0
     wrong = 'Auszug: "10.1.  Betonstabstahl B500B, alle Durchmesser … 86,50 t" (LV, Seite 8)'
     assert verify_quotes(wrong, evidence)["verified"] == 0
 

@@ -88,9 +88,14 @@ class Pacer(BaseCallbackHandler):
 
 
 # ------------------------------------------------------------------ Evaluatoren
+def plain(text: str) -> str:
+    """Formelschreibweise mancher Antworten auflösen: "$57\\text{ dB}$" → "57 dB"."""
+    return re.sub(r"\\text\{([^}]*)\}", r"\1", text).replace("$", "").lower()
+
+
 def contains_expected(outputs: dict, reference_outputs: dict) -> dict:
     """ "a|b" heißt: eine der Schreibweisen genügt. must_not_contain: Überholtes darf nicht auftauchen."""
-    answer = outputs["answer"].lower()
+    answer = plain(outputs["answer"])
     expected = reference_outputs["must_contain"]
     hits = sum(any(v.lower() in answer for v in e.split("|")) for e in expected)
     wrong = sum(v.lower() in answer for v in reference_outputs.get("must_not_contain", []))

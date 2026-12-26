@@ -26,6 +26,9 @@ def test_verify_quotes():
 
 def test_verify_quotes_in_lists():
     """Zitatlisten ohne "Auszug:" werden ebenfalls geprüft, normale Aufzählungen nicht."""
+    labelled = '* LV: "Fenster innen weiß" sowie "außen rosa gestreift" (LV.pdf, Seite 4)'
+    result = verify_quotes(labelled, "Fenster innen weiß")
+    assert (result["quotes"], result["unverified"]) == (2, ["außen rosa gestreift"])
     answer = (
         '**Auszug:** "innen weiß" (A)\n* "außen anthrazit" (B)\n- "erfunden" (C)\n- Haustür "Alu" bestellt'
     )

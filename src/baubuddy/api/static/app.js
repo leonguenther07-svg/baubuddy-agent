@@ -65,7 +65,17 @@ function gantt(lines) {
   return box;
 }
 
+/* Manche Antworten enthalten LaTeX ("$d = 30\text{ cm}$"); hier genügt normaler Text. */
+function plainMath(t) {
+  const signs = { times: "×", cdot: "·", le: "≤", leq: "≤", ge: "≥", geq: "≥", approx: "≈", pm: "±" };
+  return t.replace(/\$([^$\n]{1,80})\$/g, (_, m) => m
+    .replace(/\\(?:text|mathrm)\{([^}]*)\}/g, "$1")
+    .replace(/\\([a-z]+)\s?/g, (all, name) => signs[name] ? signs[name] + " " : all)
+    .replace(/\^\{?2\}?/g, "²").replace(/\^\{?3\}?/g, "³").replace(/_\{?(\w+)\}?/g, "$1").replace(/\\ /g, " ").replace(/\{,\}/g, ","));
+}
+
 function md(box, text) {
+  text = plainMath(text);
   box.textContent = "";
   const L = text.split("\n");
   const cells = (l) => l.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());

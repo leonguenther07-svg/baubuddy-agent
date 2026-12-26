@@ -23,14 +23,15 @@ sequenceDiagram
 
 1. **Loader** (`ingestion/loaders.py`) lesen PDF seitenweise, Excel blattweise/zeilenweise,
    CSV und Text zeilenweise. Jeder Abschnitt bekommt eine Fundstelle („Seite 3“,
-   „Blatt LV, Zeile 12“). Der Dokumenttyp wird über Dateiname und Inhaltsmuster erkannt.
-2. **Splitter** (`ingestion/splitter.py`) fasst Zeilen zu Chunks von ca. 900 Zeichen mit
-   Überlappung zusammen. Bei Tabellen (LV, Bauzeitenplan) wird die Kopfzeile in jeden
+   „Blatt LV, Zeile 12“). Umgebrochene Zellen in Protokolltabellen werden wieder zusammengesetzt. Der Dokumenttyp wird über Dateiname und Inhaltsmuster erkannt.
+2. **Splitter** (`ingestion/splitter.py`) fasst Zeilen zu Chunks von ca. 480 Zeichen mit
+   Überlappung zusammen. Länger wäre nutzlos: Das Embedding-Modell liest nur 128 Tokens. Bei Tabellen (LV, Bauzeitenplan) wird die Kopfzeile in jeden
    Chunk übernommen, damit Spaltenbedeutungen erhalten bleiben.
 3. **Embeddings** werden lokal mit einem mehrsprachigen Sentence-Transformer
    (`paraphrase-multilingual-MiniLM-L12-v2`, ONNX über fastembed) berechnet.
 4. **Chroma** speichert Vektoren persistent (Kosinus-Distanz) mit Metadaten-Filtern
-   nach `source` und `doc_type`.
+   nach `source` und `doc_type`. Daneben sucht ein **Stichwortindex** (`keyword_index.py`, BM25)
+   nach exakten Bezeichnungen; beide Trefferlisten werden per Reciprocal Rank Fusion gemischt.
 5. Das **Manifest** hält den Volltext abschnittsweise für die deterministischen Tools.
 
 ## Datenfluss bei einer Frage
@@ -39,7 +40,7 @@ sequenceDiagram
 sequenceDiagram
     participant U as Nutzer
     participant G as LangGraph
-    participant A as agent (Claude)
+    participant A as agent (Gemini)
     participant T as tools
     participant V as verify
     U->>G: Frage + thread_id

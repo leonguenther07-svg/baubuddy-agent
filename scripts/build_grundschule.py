@@ -3,7 +3,7 @@
 Alles ist frei erfunden (Orte, Firmen, Personen, Maße). Aufbau und Detailgrad orientieren sich an
 öffentlichen Ausschreibungen für Schulneubauten: LV mit Kurztext, Langtext und Menge, verknüpfter
 Terminplan, Raumbuch, fortgeschriebene Protokolle. Mit Absicht enthalten: vier Widersprüche
-(siehe data/grundschule/README.md), überholte Termine und erledigte Punkte.
+(siehe docs/testprojekt-grundschule.md), überholte Termine und erledigte Punkte.
 
 Aufruf: uv run --with reportlab --with openpyxl python scripts/build_grundschule.py
 """

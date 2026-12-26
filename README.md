@@ -10,13 +10,13 @@ Fundstellen**.
 > Auszug: "02.003;Bodenplatte C25/30, XC2, d = 25 cm;24,8;m3" (Leistungsverzeichnis.csv, Zeile 6)
 
 ![BauBuddy Web-App](docs/img/chat.png)
-*Web-App mit dem Beispielprojekt: Live-Anzeige der Tool-Aufrufe, Tabelle, Bauzeiten-Balken und Zitatprüfung.*
+*Web-App mit dem Testprojekt Grundschule: Antwort mit Auszügen, gemeldetem Widerspruch, Zitatprüfung und Bewertung.*
 
 | Baustein | Technologie |
 |---|---|
 | Agent-Framework | [LangGraph](https://langchain-ai.github.io/langgraph/) (eigener `StateGraph` mit Tool-Schleife und Verifikationsknoten) |
 | Sprachmodell | Google Gemini (`gemini-3.5-flash-lite`) über `langchain-google-genai`, alternativ Claude über `langchain-anthropic` |
-| Vektordatenbank | [Chroma](https://www.trychroma.com/) (persistent, lokal) |
+| Suche | [Chroma](https://www.trychroma.com/) (Vektordatenbank, lokal) plus Stichwortsuche (BM25) |
 | Embeddings | `fastembed` – mehrsprachiges Modell, läuft lokal (ONNX) |
 | Tracing & Evaluation | [LangSmith](https://smith.langchain.com/) |
 | Web-App | FastAPI + Vanilla-JS (Streaming per Server-Sent Events) |
@@ -54,6 +54,10 @@ Fundstellen**.
 - **Widersprüche melden**: Nennen Plan, LV und Baubeschreibung verschiedene Werte, zeigt BauBuddy
   alle mit Quelle und verweist an die Bauleitung, statt selbst zu entscheiden.
 - **Ehrlich bei fehlenden Belegen**: „Dafür gibt es in den Unterlagen keinen ausreichenden Beleg.“
+- **Echte Ausschreibungs-LVs**: Positionen, bei denen Kurztext, Langtext und Menge untereinander
+  stehen, werden zusammengesetzt; wiederholte Kopf- und Fußzeilen fallen weg.
+- **Bewertung mit Sternen** unter jeder Antwort (lokal gespeichert und in LangSmith sichtbar).
+- **Handy und Tablet**: Die Web-App passt sich an kleine Bildschirme an.
 
 ## Architektur
 
@@ -92,12 +96,13 @@ flowchart LR
 
 **Zwei Wissensquellen, bewusst getrennt:**
 
-1. **Vektordatenbank (Chroma)** für semantische Fragen in Freitext („Welche Heizung ist geplant?“).
+1. **Suche** für Fragen in Freitext („Welche Heizung ist geplant?“): Vektordatenbank (Chroma) für die
+   Bedeutung und Stichwortsuche (BM25) für exakte Bezeichnungen wie „Raum 1.09“ oder „HA 92“.
 2. **Strukturierte Fachlogik** (`domain.py`) für alles, was exakt sein muss: LV-Positionen,
    Termine, gemeldete Terminänderungen, Konflikte, offene Punkte. Diese Werte werden per
    Parser aus den Quellzeilen gelesen – das Sprachmodell muss sie nicht „erraten“.
 
-Claude entscheidet im Knoten `agent`, welche Tools es (auch parallel) aufruft. Nach der
+Das Sprachmodell entscheidet im Knoten `agent`, welche Tools es (auch parallel) aufruft. Nach der
 finalen Antwort prüft der Knoten `verify`, ob alle Zitate wörtlich belegt sind.
 Details: [docs/architecture.md](docs/architecture.md).
 
@@ -105,8 +110,8 @@ Details: [docs/architecture.md](docs/architecture.md).
 
 | Tool | Zweck |
 |---|---|
-| `search_documents(query, doc_type?, k?)` | Semantische Suche in der Vektordatenbank, optional nach Dokumenttyp gefiltert |
-| `lookup_lv_position(position?, keyword?)` | Exakte LV-Abfrage nach Positionsnummer oder Stichwort inkl. Menge/Einheit |
+| `search_documents(query, doc_type?, k?)` | Suche nach Bedeutung und Stichwort, optional nach Dokumenttyp gefiltert |
+| `lookup_lv_position(position?, keyword?)` | Exakte LV-Abfrage nach Positionsnummer oder Stichwort inkl. Menge, Einheit und Langtext |
 | `get_schedule(task?)` | Bauzeitenplan + in Protokollen gemeldete neue Termine (mit Protokolldatum) |
 | `check_schedule_conflicts()` | Überschneidungen gemeldeter Verzögerungen mit Folgevorgängen |
 | `list_open_points()` | Offene Punkte aus Protokollen mit Zuständigkeit und Frist |
@@ -114,8 +119,8 @@ Details: [docs/architecture.md](docs/architecture.md).
 
 ## Schnellstart
 
-Voraussetzungen: Python ≥ 3.11, ein [Claude-API-Key](https://platform.claude.com/settings/keys),
-optional ein [LangSmith-API-Key](https://smith.langchain.com/).
+Voraussetzungen: Python ≥ 3.11, ein [Gemini-API-Key](https://aistudio.google.com/apikey) (kostenloses
+Kontingent genügt) oder ein [Claude-API-Key](https://platform.claude.com/settings/keys), optional ein [LangSmith-API-Key](https://smith.langchain.com/).
 
 ```bash
 git clone https://github.com/<dein-account>/baubuddy-agent.git
@@ -139,9 +144,9 @@ baubuddy serve
 
 Beim ersten Start lädt `fastembed` das Embedding-Modell (~220 MB) einmalig herunter.
 
-### Ohne Claude-Key (Google Gemini, kostenloses Kontingent)
+### Google Gemini einrichten (kostenloses Kontingent)
 
-Key unter [aistudio.google.com/apikey](https://aistudio.google.com/apikey) erstellen und in `.env` umschalten:
+Key unter [aistudio.google.com/apikey](https://aistudio.google.com/apikey) erstellen und in `.env` eintragen:
 
 ```dotenv
 BAUBUDDY_PROVIDER=google
@@ -198,11 +203,18 @@ kein LangSmith-Tracing – die vollständige Architektur ist die Python-Anwendun
 
 ### Web-App
 
-`http://localhost:8000` öffnen → **Beispielprojekt laden** (oder eigene Dateien unter
-*Unterlagen* hochladen) → Fragen stellen. Während der Agent arbeitet, zeigt die App live,
+`http://localhost:8000` öffnen → ein Beispielprojekt laden, **Grundschule** oder **Haus Lindenweg** (oder
+eigene Dateien unter *Unterlagen* hochladen) → Fragen stellen. Während der Agent arbeitet, zeigt die App live,
 welche Tools er aufruft; unter der Antwort steht, wie viele Zitate wörtlich belegt sind.
 
-Beispielfragen zum (frei erfundenen) Beispielprojekt „Haus Lindenweg“:
+Beispielfragen zur (frei erfundenen) [Grundschule „Am Weinberg“](docs/testprojekt-grundschule.md):
+
+- Aus welchem Beton ist die Bodenplatte im Erdgeschoss und wie dick ist sie? *(→ Widerspruch)*
+- Welcher Bodenbelag kommt in die Bücherei?
+- Welche Folgen hat die verspätete Fenstermontage im Erdgeschoss für andere Vorgänge?
+- Was kostet der Aufzug? *(→ kein Beleg)*
+
+Beispielfragen zum (frei erfundenen) kleinen Projekt „Haus Lindenweg“:
 
 - Welche Betongüte hat die Bodenplatte?
 - Welche Farbe haben die Fenster? → *Und innen?*
@@ -239,8 +251,10 @@ Schritt für Schritt nachvollziehen.
 | `GET` | `/api/documents/{name}` | Inhalt mit Fundstellen |
 | `POST` | `/api/documents` | Upload (multipart, Feld `files`) |
 | `DELETE` | `/api/documents/{name}` | Dokument entfernen |
-| `POST` | `/api/demo` | Beispielprojekt laden |
+| `POST` | `/api/demo?project=grundschule` | Beispielprojekt laden (`grundschule` oder `lindenweg`); eigene Dateien bleiben |
 | `POST` | `/api/chat` | `{"question": "...", "thread_id": "..."}` → Server-Sent Events |
+| `POST` | `/api/feedback` | Antwort mit 1–5 Sternen bewerten |
+| `GET` | `/api/feedback` | Anzahl und Mittelwert der Bewertungen |
 
 Interaktive API-Doku: `http://localhost:8000/docs`.
 
@@ -259,14 +273,21 @@ LANGSMITH_PROJECT=baubuddy-agent
 
 Jede Frage erzeugt in LangSmith einen Trace `BauBuddy` mit:
 
-- allen Graph-Knoten (`agent`, `tools`, `verify`) und jedem Claude-Aufruf (Prompt, Antwort, Tokens, Latenz),
+- allen Graph-Knoten (`agent`, `tools`, `verify`) und jedem Modellaufruf (Prompt, Antwort, Tokens, Latenz),
 - jedem Tool-Aufruf mit Argumenten und Ergebnis,
 - der Vektorsuche als eigener `retriever`-Span (`vector_search`) und dem Einlesen von Dokumenten (`ingest_document`),
 - Metadaten `thread_id` und `model` – LangSmith gruppiert so alle Fragen eines Chats als **Thread**.
 
 ## Evaluation
 
-`evals/dataset.jsonl` enthält 20 Testfragen zum Beispielprojekt mit erwarteten Kernaussagen.
+Drei Testsätze mit erwarteten Kernaussagen:
+
+| `--project` | Fragen | Zweck |
+|---|---|---|
+| `grundschule` (Standard) | 20 | großes Projekt mit Widersprüchen, überholten Terminen und langem LV |
+| `lindenweg` | 20 | kleines Projekt mit 5 Dateien |
+| `formulierungen` | 15 | 5 Fragen in je 3 Schreibweisen: ganzer Satz, Tippfehler, Stichworte |
+
 `evals/run_eval.py` legt daraus ein LangSmith-Dataset an und bewertet den Agenten mit
 sechs Evaluatoren:
 
@@ -280,14 +301,17 @@ sechs Evaluatoren:
 | `used_expected_tool` | Der Agent hat das fachlich richtige Tool verwendet |
 
 ```bash
-make ingest && make eval
-# Modelle vergleichen: je Modell ein eigenes Experiment
+# Modelle vergleichen: je Lauf ein eigenes Experiment und eine eigene Ablage
 python evals/run_eval.py --model gemini-3.5-flash-lite
 python evals/run_eval.py --model gemini-3.1-flash-lite
+# Prompts vergleichen: ausführlicher Prompt gegen drei Sätze
+python evals/run_eval.py --prompt einfach
 ```
 
 `--rpm` (Standard 15) hält das Minutenlimit des Modells ein; die Wartezeit zählt nicht zur
-gemessenen Antwortzeit. Alle Antworten liegen zusätzlich unter `evals/results/<modell>.json`.
+gemessenen Antwortzeit. Aussetzer des Anbieters (Kontingent, Überlastung) werden wiederholt und als
+`retries` ausgewiesen. Alle Antworten liegen unter `evals/results/<projekt>_<modell>_<prompt>.json`.
+Ergebnisse und Prompt-Fassungen: [docs/promptverlauf.md](docs/promptverlauf.md).
 
 Die Ergebnisse erscheinen in LangSmith unter *Datasets & Experiments* und sind zwischen
 Versionen (Prompt, Modell, Effort) vergleichbar.
@@ -309,15 +333,19 @@ baubuddy-agent/
 │   │   └── static/           # Web-Oberfläche
 │   ├── domain.py             # Fachlogik: LV, Termine, Konflikte, offene Punkte
 │   ├── tools.py              # die sechs Agent-Tools
-│   ├── store.py              # Manifest + Chroma-Vektordatenbank
+│   ├── store.py              # Manifest + Chroma-Vektordatenbank, Mischung beider Suchen
+│   ├── keyword_index.py      # Stichwortsuche (BM25)
+│   ├── feedback.py           # Sternebewertung (lokal + LangSmith)
 │   ├── embeddings.py         # fastembed (Standard) / Hashing (offline)
 │   ├── service.py            # Anwendungsschicht + LangSmith-Konfiguration
 │   ├── config.py             # Einstellungen aus .env
 │   └── cli.py                # Kommandozeile
-├── data/sample/              # frei erfundenes Beispielprojekt
+├── data/sample/              # kleines Beispielprojekt „Haus Lindenweg“ (erfunden)
+├── data/grundschule/         # großes Testprojekt „Am Weinberg“ (erfunden)
+├── scripts/build_grundschule.py  # erzeugt das große Testprojekt
 ├── evals/                    # LangSmith-Evaluation
 ├── tests/                    # pytest (laufen ohne API-Key)
-├── docs/architecture.md
+├── docs/                     # Architektur, Testprojekt, Promptverlauf
 ├── langgraph.json            # LangGraph Studio / Server
 ├── render.yaml               # Deploy-Konfiguration für Render
 ├── web-artifact/index.html   # Browser-Demo als Claude-Artifact
@@ -345,8 +373,11 @@ Gedächtnis sowie die REST-API. GitHub Actions führt Lint und Tests bei jedem P
   haftungsrelevant. Sie kommen aus Parsern mit Quellzeile, nicht aus freier Textgenerierung.
 - **Zitatprüfung nach der Antwort** – Halluzinierte Belege werden erkannt und in der UI markiert.
 - **Lokale Embeddings** – Unterlagen werden für die Suche nicht an einen Drittanbieter geschickt;
-  nur die für eine Antwort relevanten Auszüge gehen an Claude.
-- **Claude-Konfiguration** – `claude-opus-5-5` mit adaptivem Denken und einstellbarem
+  nur die für eine Antwort relevanten Auszüge gehen an den Anbieter des Sprachmodells.
+- **Zwei Suchen statt einer** – Die reine Vektorsuche fand im großen Projekt bei 14 Testanfragen nur
+  6-mal alle nötigen Stellen, zusammen mit Stichwortsuche, kürzeren Abschnitten und höchstens zwei
+  Treffern je Dokument 14-mal. An diesen Anfragen wurde auch entwickelt, neue können schwerer sein.
+- **Claude-Konfiguration (Alternative)** – `claude-opus-5-5` mit adaptivem Denken und einstellbarem
   `effort` (Standard `medium`); serverseitiger Fallback, falls ein Sicherheitsfilter eine
   Anfrage ablehnt (abschaltbar über `BAUBUDDY_SERVER_FALLBACK=false`); Prompt-Caching für
   System-Prompt und Tool-Definitionen.
@@ -358,7 +389,8 @@ Gedächtnis sowie die REST-API. GitHub Actions führt Lint und Tests bei jedem P
   und sind dann nur über die Vektorsuche erreichbar.
 - Der Chat-Verlauf liegt im Arbeitsspeicher (`InMemorySaver`) und geht beim Neustart verloren;
   für den Produktivbetrieb bietet LangGraph z. B. einen SQLite- oder Postgres-Checkpointer.
-- Das Beispielprojekt ist frei erfunden.
+- Aus Plänen wird nur Text gelesen, keine Zeichnung: Maße, die nicht beschriftet sind, fehlen.
+- Beide Beispielprojekte sind frei erfunden.
 
 ## Lizenz
 
