@@ -19,6 +19,7 @@ DocTypeFilter = Literal[
     "leistungsverzeichnis", "bauzeitenplan", "protokoll", "plan", "baubeschreibung", "sonstiges"
 ]
 
+MAX_LONG_TEXTS = 6  # darüber nur Kurztexte, damit die Antwort des Tools übersichtlich bleibt
 NO_DOCS = "Es sind keine Unterlagen geladen. Bitte zuerst Dokumente hochladen."
 
 
@@ -30,10 +31,15 @@ def _with_locations(store: DocumentStore, hit: SearchHit) -> str:
     """Stellt jeder Zeile eines Treffers ihre Fundstelle voran. Ein Treffer umfasst mehrere
     Zeilen ("Zeile 1–12"); ohne Angabe je Zeile müsste das Modell selbst zählen."""
     doc = store.get(hit.source)
-    sections = doc.sections if doc else []
-    count = Counter(s.text for s in sections)
-    location = {s.text: s.location for s in sections if count[s.text] == 1}
-    return "\n".join(f"[{location[t]}] {t}" if t in location else t for t in hit.text.splitlines())
+    lines = [(t, s.location) for s in (doc.sections if doc else []) for t in s.text.splitlines()]
+    count = Counter(t for t, _ in lines)
+    location = {t: loc for t, loc in lines if count[t] == 1}
+    out, last = [], None
+    for text in hit.text.splitlines():
+        here = location.get(text)
+        out.append(f"[{here}] {text}" if here and here != last else text)
+        last = here or last
+    return "\n".join(out)
 
 
 def build_tools(store: DocumentStore) -> list[BaseTool]:
@@ -47,8 +53,8 @@ def build_tools(store: DocumentStore) -> list[BaseTool]:
         return "\n".join(f"- {d.name} (Typ: {d.doc_type}, {len(d.sections)} Abschnitte)" for d in docs)
 
     @tool
-    def search_documents(query: str, doc_type: DocTypeFilter | None = None, k: int = 6) -> str:
-        """Semantische Volltextsuche (Vektordatenbank) in allen Projektunterlagen.
+    def search_documents(query: str, doc_type: DocTypeFilter | None = None, k: int = 8) -> str:
+        """Suche nach Bedeutung und Stichwort in allen Projektunterlagen.
         Für Fragen zu Materialien, Maßen, Räumen, Ausführung, Beteiligten usw.
         `query`: Suchbegriffe oder Frage auf Deutsch. `doc_type`: optional auf einen
         Dokumenttyp einschränken. `k`: Anzahl Treffer (1-12).
@@ -67,23 +73,31 @@ def build_tools(store: DocumentStore) -> list[BaseTool]:
     @tool
     def lookup_lv_position(position: str | None = None, keyword: str | None = None) -> str:
         """Exakte Abfrage im Leistungsverzeichnis (LV).
-        `position`: Positionsnummer wie "02.003" (auch Präfix "02." für einen Titel).
-        `keyword`: Stichwort im Kurztext, z. B. "Bodenplatte", "C25/30", "Fenster".
-        Ohne Argumente: alle Positionen. Liefert Position, Text, Menge und Einheit."""
+        `position`: Positionsnummer wie "02.003" oder "5.4.12" (auch Präfix "02." für einen Titel).
+        `keyword`: Stichwort, z. B. "Bodenplatte", "C25/30", "Fenster"; mehrere Wörter müssen
+        alle vorkommen. Ohne Argumente: alle Positionen.
+        Liefert Position, Text, Menge und Einheit, bei wenigen Treffern auch den Langtext."""
         positions = lv_positions(store.documents())
         if not positions:
             return "Kein Leistungsverzeichnis mit erkennbaren Positionen geladen."
         if position:
-            positions = [p for p in positions if p.position.startswith(position.strip())]
+            wanted = position.strip()
+            exact = [p for p in positions if p.position == wanted.rstrip(".")]
+            positions = exact or [p for p in positions if p.position.startswith(wanted)]
         if keyword:
-            kw = keyword.lower()
-            positions = [p for p in positions if kw in p.text.lower()]
+            words = keyword.lower().split()
+            short = [p for p in positions if all(w in p.text.lower() for w in words)]
+            positions = short or [
+                p for p in positions if all(w in " ".join([p.text, *p.details]).lower() for w in words)
+            ]
         if not positions:
             return "Keine passende LV-Position gefunden."
+        with_details = len(positions) <= MAX_LONG_TEXTS
         return "\n".join(
             f"Pos. {p.position}: {p.text}"
             + (f" | Menge: {p.quantity} {p.unit}" if p.quantity else "")
             + f"\n  {_quote(p.line.text, p.line.citation)}"
+            + ("\n  Langtext: " + "\n  ".join(p.details) if with_details and p.details else "")
             for p in positions
         )
 
@@ -139,13 +153,13 @@ def build_tools(store: DocumentStore) -> list[BaseTool]:
     @tool
     def list_open_points() -> str:
         """Alle offenen Punkte aus den Besprechungsprotokollen mit Thema,
-        Zuständigkeit, Frist und Quelle. Für Fragen nach offenen Punkten, To-dos,
+        Zuständigkeit, Frist und Quelle; bei fortgeschriebenen Protokollen der neueste Stand. Für Fragen nach offenen Punkten, To-dos,
         ungeklärten Themen."""
         points = open_points(store.documents())
         if not points:
             return "In den Protokollen ist kein offener Punkt belegt."
         return "\n".join(
-            f"- Thema: {p.topic} | Punkt: {p.description} | Zuständig: {p.responsible or 'nicht belegt'}"
+            f"- Thema: {p.topic} | Status: {p.status} | Punkt: {p.description} | Zuständig: {p.responsible or 'nicht belegt'}"
             f" | Frist: {p.due or 'nicht belegt'}"
             + (f" | Protokoll vom {fmt(p.protocol_date)}" if p.protocol_date else "")
             + f"\n  {_quote(p.line.text, p.line.citation)}"

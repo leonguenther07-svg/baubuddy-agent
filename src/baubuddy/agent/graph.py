@@ -23,7 +23,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, MessagesState, StateGraph
 from langgraph.prebuilt import ToolNode
 
-from baubuddy.agent.prompts import SYSTEM_PROMPT
+from baubuddy.agent.prompts import PROMPTS
 from baubuddy.agent.verification import Verification, verify_quotes
 from baubuddy.config import Settings, get_settings
 from baubuddy.store import DocumentStore
@@ -88,7 +88,7 @@ def build_graph(
         content=[
             {
                 "type": "text",
-                "text": SYSTEM_PROMPT,
+                "text": PROMPTS[settings.baubuddy_prompt],
                 "cache_control": {"type": "ephemeral"},
             }
         ]

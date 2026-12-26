@@ -37,11 +37,15 @@ class Settings(BaseSettings):
     baubuddy_collection: str = "baubuddy"
     baubuddy_embeddings: Literal["fastembed", "hash"] = "fastembed"
     baubuddy_embedding_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
-    baubuddy_chunk_size: int = 900
-    baubuddy_chunk_overlap: int = 150
+    # Das Embedding-Modell liest höchstens 128 Tokens (rund 500 Zeichen); Text darüber hinaus
+    # wäre für die Vektorsuche unsichtbar.
+    baubuddy_chunk_size: int = 480
+    baubuddy_chunk_overlap: int = 120
 
     # --- Agent --------------------------------------------------------------
     baubuddy_max_iterations: int = 8
+    # "einfach" ist nur für den Prompt-Vergleich gedacht (siehe agent/prompts.py)
+    baubuddy_prompt: Literal["standard", "einfach"] = "standard"
 
     # --- Web-App ------------------------------------------------------------
     # Ist ein Passwort gesetzt, fragt die Web-App per HTTP-Basic-Auth danach
@@ -70,6 +74,10 @@ class Settings(BaseSettings):
     @property
     def chroma_dir(self) -> Path:
         return self.baubuddy_data_dir / "chroma"
+
+    @property
+    def feedback_path(self) -> Path:
+        return self.baubuddy_data_dir / "feedback.jsonl"
 
     @property
     def manifest_path(self) -> Path:

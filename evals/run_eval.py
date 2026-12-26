@@ -1,10 +1,10 @@
 """Evaluation des BauBuddy-Agenten mit LangSmith.
 
-Voraussetzungen: Key des Sprachmodells und LANGSMITH_API_KEY in .env, Beispielprojekt geladen
-(`baubuddy ingest data/sample`). Aufruf: `python evals/run_eval.py [--model NAME] [--prefix NAME]`.
+Voraussetzungen: Key des Sprachmodells und LANGSMITH_API_KEY in .env. Aufruf:
+`python evals/run_eval.py [--model NAME] [--project grundschule|lindenweg] [--prompt standard|einfach]`.
 
-Je Modell entsteht ein eigenes Experiment in LangSmith (dort nebeneinander vergleichbar) und
-eine Datei `evals/results/<modell>.json` mit allen Antworten und den Kennzahlen aus dem
+Je Lauf entsteht ein eigenes Experiment in LangSmith (dort nebeneinander vergleichbar) und
+eine Datei `evals/results/<projekt>_<modell>_<prompt>.json` mit allen Antworten und den Kennzahlen aus dem
 Projektboard: Anteil richtiger Antworten, Quellenangabe, Antwortzeit unter 30 Sekunden.
 """
 
@@ -21,39 +21,44 @@ from langchain_core.callbacks import BaseCallbackHandler
 from langsmith import Client
 
 from baubuddy.agent.graph import build_llm
-from baubuddy.agent.prompts import NO_EVIDENCE
-from baubuddy.config import NO_LLM, get_settings
+from baubuddy.agent.prompts import NO_EVIDENCE, PROMPTS
+from baubuddy.config import NO_LLM, PROJECT_ROOT, get_settings
 from baubuddy.service import BauBuddy
 
-DATASET_NAME = "baubuddy-beispielprojekt"
-DATASET_FILE = Path(__file__).with_name("dataset.jsonl")
+PROJECTS = {  # Name: (LangSmith-Dataset, Fragen, Unterlagen)
+    "lindenweg": ("baubuddy-beispielprojekt", "dataset.jsonl", "sample"),
+    "grundschule": ("baubuddy-grundschule", "dataset_grundschule.jsonl", "grundschule"),
+}
 RESULTS_DIR = Path(__file__).with_name("results")
 MAX_SECONDS = 30
 CALLS_PER_QUESTION = 4  # Reserve je Frage: Tool-Runden plus Antwort
 
 
-def ensure_dataset(client: Client) -> str:
+def ensure_dataset(client: Client, project: str) -> str:
+    name, file, _ = PROJECTS[project]
     rows = [
-        json.loads(line) for line in DATASET_FILE.read_text(encoding="utf-8").splitlines() if line.strip()
+        json.loads(line)
+        for line in Path(__file__).with_name(file).read_text(encoding="utf-8").splitlines()
+        if line.strip()
     ]
-    if client.has_dataset(dataset_name=DATASET_NAME):
-        dataset = client.read_dataset(dataset_name=DATASET_NAME)
+    if client.has_dataset(dataset_name=name):
+        dataset = client.read_dataset(dataset_name=name)
         known = {e.inputs["question"] for e in client.list_examples(dataset_id=dataset.id)}
         rows = [r for r in rows if r["question"] not in known]
     else:
-        dataset = client.create_dataset(DATASET_NAME, description="Fragen zum Beispielprojekt Haus Lindenweg")
+        dataset = client.create_dataset(name, description=f"Testfragen zum erfundenen Projekt {project}")
     if rows:
         client.create_examples(
             dataset_id=dataset.id,
             examples=[
                 {
                     "inputs": {"question": r["question"]},
-                    "outputs": {"must_contain": r["must_contain"], "expected_tool": r["expected_tool"]},
+                    "outputs": {k: v for k, v in r.items() if k != "question"},
                 }
                 for r in rows
             ],
         )
-    return DATASET_NAME
+    return name
 
 
 class Pacer(BaseCallbackHandler):
@@ -78,10 +83,12 @@ class Pacer(BaseCallbackHandler):
 
 # ------------------------------------------------------------------ Evaluatoren
 def contains_expected(outputs: dict, reference_outputs: dict) -> dict:
+    """ "a|b" heißt: eine der Schreibweisen genügt. must_not_contain: Überholtes darf nicht auftauchen."""
     answer = outputs["answer"].lower()
     expected = reference_outputs["must_contain"]
-    hits = sum(e.lower() in answer for e in expected)
-    return {"key": "contains_expected", "score": hits / len(expected)}
+    hits = sum(any(v.lower() in answer for v in e.split("|")) for e in expected)
+    wrong = sum(v.lower() in answer for v in reference_outputs.get("must_not_contain", []))
+    return {"key": "contains_expected", "score": max(0, hits - wrong) / len(expected)}
 
 
 def correct(outputs: dict, reference_outputs: dict) -> dict:
@@ -91,7 +98,7 @@ def correct(outputs: dict, reference_outputs: dict) -> dict:
 
 def has_source(outputs: dict, reference_outputs: dict) -> dict:
     """Jede Fachantwort braucht mindestens einen Auszug; Fragen ohne Datengrundlage nicht."""
-    if any(e in NO_EVIDENCE for e in reference_outputs["must_contain"]):
+    if any(v in NO_EVIDENCE for e in reference_outputs["must_contain"] for v in e.split("|")):
         return {"key": "has_source", "score": None, "comment": "Frage ohne Datengrundlage"}
     return {"key": "has_source", "score": float((outputs.get("verification") or {}).get("quotes", 0) > 0)}
 
@@ -154,24 +161,32 @@ def summarize(model: str, experiment: str, rows: list[dict]) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", help="Modell statt BAUBUDDY_MODEL aus .env")
-    parser.add_argument("--prefix", help="Name des Experiments (Standard: baubuddy-<modell>)")
+    parser.add_argument("--project", choices=PROJECTS, default="grundschule")
+    parser.add_argument("--prompt", choices=PROMPTS, default="standard")
     parser.add_argument("--rpm", type=int, default=15, help="Anfragen pro Minute laut Kontingent des Modells")
     args = parser.parse_args()
 
-    settings = get_settings()
-    if args.model:
-        settings = settings.model_copy(update={"baubuddy_model": args.model})
+    base = get_settings()
+    model = args.model or base.baubuddy_model
+    run = f"{args.project}_{model}_{args.prompt}"
+    settings = base.model_copy(
+        update={
+            "baubuddy_model": model,
+            "baubuddy_prompt": args.prompt,
+            # Eigene Ablage je Lauf: stört weder die Web-App noch parallele Läufe
+            "baubuddy_data_dir": base.baubuddy_data_dir / "eval" / run,
+            "baubuddy_model_cache_dir": base.model_cache_dir,
+        }
+    )
     if not settings.llm_configured:
         raise SystemExit(NO_LLM)
-    model = settings.baubuddy_model
-
     pacer = Pacer(args.rpm)
     llm = build_llm(settings)
     llm.callbacks = [pacer]
     bot = BauBuddy(settings, llm=llm)  # setzt die LANGSMITH_*-Variablen, daher vor dem Client
     client = Client()
-    if not bot.store.documents():
-        raise SystemExit("Keine Unterlagen geladen – zuerst `baubuddy ingest data/sample` ausführen.")
+    bot.store.clear()
+    bot.store.add_directory(PROJECT_ROOT / "data" / PROJECTS[args.project][2])
 
     def target(inputs: dict) -> dict:
         pacer.wait()
@@ -181,10 +196,10 @@ def main() -> None:
 
     results = client.evaluate(
         target,
-        data=ensure_dataset(client),
+        data=ensure_dataset(client, args.project),
         evaluators=[_skip_failed(e) for e in EVALUATORS],
-        experiment_prefix=args.prefix or f"baubuddy-{model}",
-        metadata={"model": model, "provider": settings.baubuddy_provider},
+        experiment_prefix=run,
+        metadata={"model": model, "prompt": args.prompt, "project": args.project},
         max_concurrency=1,  # nacheinander, damit Antwortzeiten und Taktung stimmen
     )
 
@@ -194,6 +209,7 @@ def main() -> None:
         rows.append(
             {
                 "question": item["example"].inputs["question"],
+                "kind": item["example"].outputs.get("kind"),
                 "must_contain": item["example"].outputs["must_contain"],
                 "answer": out.get("answer"),
                 "tools": out.get("tools"),
@@ -203,9 +219,10 @@ def main() -> None:
                 "scores": {r.key: r.score for r in item["evaluation_results"]["results"]},
             }
         )
-    summary = summarize(model, results.experiment_name, rows)
+    summary = {"project": args.project, "prompt": args.prompt}
+    summary |= summarize(model, results.experiment_name, rows)
     RESULTS_DIR.mkdir(exist_ok=True)
-    path = RESULTS_DIR / f"{model}.json"
+    path = RESULTS_DIR / f"{run}.json"
     path.write_text(
         json.dumps({"summary": summary, "rows": rows}, ensure_ascii=False, indent=2), encoding="utf-8"
     )

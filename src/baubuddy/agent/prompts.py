@@ -40,4 +40,13 @@ Gemeldete Termine und offene Änderungswünsche aus Protokollen sind kein Widers
 sondern Änderungen: Nenne den bisherigen Stand und die Änderung.
 """
 
+# Bewusst knapper Gegenentwurf für den Prompt-Vergleich (evals/run_eval.py --prompt einfach):
+# gleiche Tools, aber ohne Regeln zu Quellen, Widersprüchen und fehlenden Belegen.
+SIMPLE_PROMPT = """\
+Du bist BauBuddy, ein hilfreicher Assistent für die Baustelle. Beantworte die Fragen \
+zum Bauprojekt auf Deutsch. Mit den Tools kannst du in den Projektunterlagen nachsehen.
+"""
+
+PROMPTS = {"standard": SYSTEM_PROMPT, "einfach": SIMPLE_PROMPT}
+
 NO_EVIDENCE = "Dafür gibt es in den Unterlagen keinen ausreichenden Beleg."

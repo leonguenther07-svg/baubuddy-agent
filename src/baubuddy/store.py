@@ -2,7 +2,8 @@
 
 * Das Manifest hält jedes Dokument abschnittsweise mit Fundstellen. Daraus
   lesen die strukturierten Tools (LV, Bauzeitenplan, Protokolle) exakt.
-* Chroma hält die Chunk-Embeddings für die semantische Suche.
+* Chroma hält die Chunk-Embeddings für die semantische Suche; dazu kommt eine
+  Stichwortsuche (BM25) für exakte Angaben wie Positions- oder Türnummern.
 """
 
 from __future__ import annotations
@@ -13,13 +14,13 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from langchain_chroma import Chroma
-from langchain_core.documents import Document
 from langsmith import traceable
 
 from baubuddy.config import Settings, get_settings
 from baubuddy.embeddings import build_embeddings
 from baubuddy.ingestion.loaders import SUPPORTED_SUFFIXES, SourceDocument, load_bytes
 from baubuddy.ingestion.splitter import chunk_document
+from baubuddy.keyword_index import KeywordIndex
 
 
 @dataclass
@@ -37,6 +38,7 @@ class DocumentStore:
         self.settings.baubuddy_data_dir.mkdir(parents=True, exist_ok=True)
         self._lock = threading.RLock()
         self._docs: dict[str, SourceDocument] = self._read_manifest()
+        self._keywords: dict[str | None, KeywordIndex] = {}  # je Dokumenttyp, bei Änderung verworfen
         embeddings = build_embeddings(
             self.settings.baubuddy_embeddings,
             self.settings.baubuddy_embedding_model,
@@ -58,6 +60,7 @@ class DocumentStore:
         return {d["name"]: SourceDocument.from_dict(d) for d in data}
 
     def _write_manifest(self) -> None:
+        self._keywords.clear()
         payload = [d.to_dict() for d in self._docs.values()]
         tmp = self.settings.manifest_path.with_suffix(".tmp")
         tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -124,16 +127,30 @@ class DocumentStore:
         if not self._docs:
             return []
         flt = {"doc_type": doc_type} if doc_type else None
-        results: list[tuple[Document, float]] = self._vectors.similarity_search_with_relevance_scores(
-            query, k=k, filter=flt
-        )
+        chunks = self._vectors.get(where=flt, include=["documents", "metadatas"])
+        by_id = {
+            i: (text, meta)
+            for i, text, meta in zip(chunks["ids"], chunks["documents"], chunks["metadatas"], strict=True)
+        }
+        with self._lock:
+            if doc_type not in self._keywords:
+                self._keywords[doc_type] = KeywordIndex({i: text for i, (text, _) in by_id.items()})
+            keywords = self._keywords[doc_type]
+        pool = 4 * k
+        by_meaning = [d.id for d in self._vectors.similarity_search(query, k=pool, filter=flt)]
+        # Reciprocal Rank Fusion: Rang zählt, nicht die (unvergleichbaren) Punktwerte
+        scores: dict[str, float] = {}
+        for ranking in (by_meaning, keywords.search(query, pool)):
+            for rank, i in enumerate(ranking):
+                scores[i] = scores.get(i, 0.0) + 1 / (60 + rank)
+        best = sorted((i for i in scores if i in by_id), key=scores.__getitem__, reverse=True)[:k]
         return [
             SearchHit(
-                source=d.metadata.get("source", "?"),
-                doc_type=d.metadata.get("doc_type", "?"),
-                location=d.metadata.get("location", "?"),
-                text=d.page_content,
-                score=round(float(score), 3),
+                source=by_id[i][1].get("source", "?"),
+                doc_type=by_id[i][1].get("doc_type", "?"),
+                location=by_id[i][1].get("location", "?"),
+                text=by_id[i][0],
+                score=round(scores[i] * 30, 3),  # 1.0 = in beiden Ranglisten auf Platz 1
             )
-            for d, score in results
+            for i in best
         ]

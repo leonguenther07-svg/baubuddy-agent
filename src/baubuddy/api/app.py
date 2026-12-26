@@ -9,7 +9,8 @@ import logging
 import secrets
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
+from uuid import UUID
 
 import anthropic
 import httpx
@@ -34,6 +35,10 @@ from baubuddy.service import BauBuddy
 log = logging.getLogger("baubuddy.api")
 STATIC = Path(__file__).parent / "static"
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024
+SAMPLES = {
+    "lindenweg": PROJECT_ROOT / "data" / "sample",
+    "grundschule": PROJECT_ROOT / "data" / "grundschule",
+}
 
 state: dict[str, BauBuddy] = {}
 
@@ -48,7 +53,7 @@ def bot() -> BauBuddy:
 async def lifespan(_: FastAPI):
     b = bot()
     if b.settings.baubuddy_load_sample_on_start and not b.store.documents():
-        b.store.add_directory(PROJECT_ROOT / "data" / "sample")
+        b.store.add_directory(SAMPLES["lindenweg"])
         log.info("Beispielprojekt geladen")
     yield
 
@@ -160,9 +165,32 @@ def delete_document(name: str) -> dict:
 
 
 @app.post("/api/demo")
-def load_demo() -> dict:
-    docs = bot().store.add_directory(PROJECT_ROOT / "data" / "sample")
-    return {"added": [_doc_info(d) for d in docs]}
+def load_demo(project: Literal["lindenweg", "grundschule"] = "lindenweg") -> dict:
+    """Lädt ein Beispielprojekt und entfernt das jeweils andere, damit sich die Angaben nicht
+    vermischen. Selbst hochgeladene Dateien bleiben."""
+    store = bot().store
+    for name, folder in SAMPLES.items():
+        if name != project:
+            for file in folder.iterdir():
+                store.remove(file.name)
+    return {"added": [_doc_info(d) for d in store.add_directory(SAMPLES[project])]}
+
+
+class FeedbackRequest(BaseModel):
+    run_id: UUID
+    stars: int = Field(ge=1, le=5)
+    question: str = Field(default="", max_length=4000)
+
+
+@app.post("/api/feedback")
+def add_feedback(req: FeedbackRequest) -> dict:
+    b = bot()
+    return b.feedback.add(str(req.run_id), req.stars, req.question, b.settings.baubuddy_model)
+
+
+@app.get("/api/feedback")
+def feedback_summary() -> dict:
+    return bot().feedback.summary()
 
 
 def _sse(event: dict) -> str:

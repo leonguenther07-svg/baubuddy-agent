@@ -117,4 +117,5 @@ def test_stream_events(settings, store):
     types = [e["type"] for e in events]
     assert types.index("tool_start") < types.index("tool_end") < types.index("done")
     assert "".join(e["text"] for e in events if e["type"] == "token").endswith("Soll-Ende 04.12.2026.")
-    assert events[-1] == {"type": "done", "thread_id": "t1"}
+    done = events[-1]
+    assert (done["type"], done["thread_id"]) == ("done", "t1") and done["run_id"]

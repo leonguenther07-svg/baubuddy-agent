@@ -63,3 +63,29 @@ def test_chat_without_documents(client):
 
 def test_chat_validates_input(client):
     assert client.post("/api/chat", json={"question": ""}).status_code == 422
+
+
+def test_feedback_is_stored_and_averaged(client):
+    with client.stream("POST", "/api/chat", json={"question": "Was ist offen?"}) as r:
+        events = [json.loads(line[6:]) for line in r.iter_lines() if line.startswith("data: ")]
+    run_id = events[-1]["run_id"]
+    assert client.get("/api/feedback").json() == {"count": 0, "average": None}
+    client.post("/api/feedback", json={"run_id": run_id, "stars": 2, "question": "Was ist offen?"})
+    # Umentschieden: Die neue Bewertung ersetzt die alte
+    client.post("/api/feedback", json={"run_id": run_id, "stars": 5})
+    other = "00000000-0000-0000-0000-000000000001"
+    assert client.post("/api/feedback", json={"run_id": other, "stars": 4}).json() == {
+        "count": 2,
+        "average": 4.5,
+    }
+    assert client.post("/api/feedback", json={"run_id": other, "stars": 6}).status_code == 422
+
+
+def test_demo_projects_replace_each_other(client):
+    client.post("/api/documents", files=[("files", ("Eigene.txt", b"Estrich offen", "text/plain"))])
+    client.post("/api/demo?project=grundschule")
+    names = {d["name"] for d in client.get("/api/documents").json()}
+    assert "Raumbuch.xlsx" in names and "Eigene.txt" in names and "Planangaben.txt" not in names
+    client.post("/api/demo")
+    names = {d["name"] for d in client.get("/api/documents").json()}
+    assert "Planangaben.txt" in names and "Raumbuch.xlsx" not in names
