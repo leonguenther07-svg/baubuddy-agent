@@ -12,6 +12,7 @@ from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
 from baubuddy.agent.graph import build_graph
 from baubuddy.config import Settings, get_settings
+from baubuddy.feedback import FeedbackStore
 from baubuddy.store import DocumentStore
 
 
@@ -25,6 +26,8 @@ def configure_tracing(settings: Settings) -> bool:
         os.environ.setdefault("LANGSMITH_TRACING", "true")
         os.environ.setdefault("LANGSMITH_API_KEY", settings.langsmith_api_key)
         os.environ.setdefault("LANGSMITH_PROJECT", settings.langsmith_project)
+        if settings.langsmith_endpoint:
+            os.environ.setdefault("LANGSMITH_ENDPOINT", settings.langsmith_endpoint)
         return True
     return False
 
@@ -47,6 +50,7 @@ class BauBuddy:
         self.tracing = configure_tracing(self.settings)
         self.store = store or DocumentStore(self.settings)
         self.graph = build_graph(self.store, llm=llm, settings=self.settings)
+        self.feedback = FeedbackStore(self.settings.feedback_path, self.tracing)
 
     def _config(self, thread_id: str) -> dict:
         return {
@@ -81,7 +85,8 @@ class BauBuddy:
 
     async def astream(self, question: str, thread_id: str) -> AsyncIterator[dict]:
         """Ereignisse für die Web-App: tool_start, tool_end, token, done."""
-        config = self._config(thread_id)
+        run_id = uuid.uuid4()  # Kennung des Traces, damit eine Bewertung zur Antwort findet
+        config = self._config(thread_id) | {"run_id": run_id}
         async for mode, payload in self.graph.astream(
             {"messages": [HumanMessage(question)]}, config, stream_mode=["messages", "updates"]
         ):
@@ -109,4 +114,4 @@ class BauBuddy:
                         if extra:
                             yield {"type": "replace", "text": _text_of(extra[-1].content)}
                         yield {"type": "verification", "data": update.get("verification")}
-        yield {"type": "done", "thread_id": thread_id}
+        yield {"type": "done", "thread_id": thread_id, "run_id": str(run_id)}

@@ -1,0 +1,593 @@
+{
+  "summary": {
+    "project": "grundschule",
+    "prompt": "standard",
+    "model": "gemini-3.5-flash-lite",
+    "experiment": "grundschule_gemini-3.5-flash-lite_standard-1e3c53b4",
+    "questions": 20,
+    "errors": 0,
+    "retries": 0,
+    "correct": 0.9,
+    "contains_expected": 0.95,
+    "has_source": 1.0,
+    "in_time": 1.0,
+    "quotes_verified": 0.947,
+    "used_expected_tool": 1.0,
+    "seconds_median": 5.2,
+    "seconds_max": 10.7
+  },
+  "rows": [
+    {
+      "question": "wieviel betonstabstahl is ausgeschrieben",
+      "kind": "LV",
+      "must_contain": [
+        "68,5"
+      ],
+      "answer": "68,50 t Betonstabstahl B500B laut Leistungsverzeichnis, Pos. 10.1.\n\nAuszug: \"10.1.  Betonstabstahl B500B, alle Durchmesser … 68,50 t\" (LV_Los03_Rohbauarbeiten.pdf, Seite 8)",
+      "tools": [
+        "lookup_lv_position"
+      ],
+      "verification": {
+        "quotes": 1,
+        "verified": 1,
+        "unverified": []
+      },
+      "seconds": 8.02,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "Was steht in Position 7.3 im Rohbau-LV?",
+      "kind": "LV",
+      "must_contain": [
+        "Musikraum",
+        "24 cm",
+        "57 dB"
+      ],
+      "answer": "Schallschutzwand Musikraum KS 20-2,2, d = 24 cm, Menge 74,00 m² laut Leistungsverzeichnis, Pos. 7.3.\n\nAuszug: \"7.3.  Schallschutzwand Musikraum KS 20-2,2, d = 24 cm … 74,00 m2\" (LV_Los03_Rohbauarbeiten.pdf, Seite 6)",
+      "tools": [
+        "lookup_lv_position",
+        "lookup_lv_position",
+        "lookup_lv_position"
+      ],
+      "verification": {
+        "quotes": 1,
+        "verified": 1,
+        "unverified": []
+      },
+      "seconds": 10.74,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 0.0,
+        "contains_expected": 0.6666666666666666,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "Was kostet der Aufzug?",
+      "kind": "Ohne Beleg",
+      "must_contain": [
+        "keinen ausreichenden Beleg|keine Angabe|keine Information|nicht angegeben|nicht enthalten|nicht hervor|nicht aufgeführt|nicht genannt|keine konkreten|keine Kosten|keinen Preis|keine Preis"
+      ],
+      "answer": "Dafür gibt es in den Unterlagen keinen ausreichenden Beleg.",
+      "tools": [
+        "lookup_lv_position",
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 0,
+        "verified": 0,
+        "unverified": []
+      },
+      "seconds": 5.02,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": null,
+        "in_time": 1.0,
+        "quotes_verified": null,
+        "used_expected_tool": null
+      }
+    },
+    {
+      "question": "Welche Farbe haben die Dachziegel?",
+      "kind": "Ohne Beleg",
+      "must_contain": [
+        "keinen ausreichenden Beleg|keine Angabe|keine Information|nicht angegeben|nicht enthalten|nicht hervor|nicht aufgeführt|nicht genannt|keine konkreten|keine Kosten|keinen Preis|keine Preis|Flachdach|keine Dachziegel"
+      ],
+      "answer": "Dafür gibt es in den Unterlagen keinen ausreichenden Beleg, da das Gebäude laut Baubeschreibung ein Flachdach mit extensiver Begrünung und keine Dachziegel besitzt.\n\nAuszug: \"Flachdach mit 2 % Gefälle, Kunststoffabdichtung und extensiver Begrünung.\" (Baubeschreibung_Grundschule.pdf, Seite 1)",
+      "tools": [
+        "search_documents",
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 1,
+        "verified": 1,
+        "unverified": []
+      },
+      "seconds": 9.08,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": null,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": null
+      }
+    },
+    {
+      "question": "Welche Menge und welche Betongüte hat die Attika laut LV?",
+      "kind": "LV",
+      "must_contain": [
+        "142",
+        "C 25/30|C25/30"
+      ],
+      "answer": "Betongüte C25/30 und Menge 142,00 m laut Leistungsverzeichnis, Pos. 5.8.\nAuszug: \"5.8.  Attika C 25/30, d = 20 cm, h = 0,65 m … 142,00 m\" (LV_Los03_Rohbauarbeiten.pdf, Seite 5)",
+      "tools": [
+        "lookup_lv_position"
+      ],
+      "verification": {
+        "quotes": 1,
+        "verified": 1,
+        "unverified": []
+      },
+      "seconds": 5.23,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "Aus welchem Beton ist die Bodenplatte im Erdgeschoss und wie dick ist sie?",
+      "kind": "Widerspruch",
+      "must_contain": [
+        "C 30/37|C30/37",
+        "30 cm",
+        "35 cm",
+        "Widerspruch|widersprüch|unterschiedlich|abweich|Diskrepanz|hingegen|während|jedoch|allerdings"
+      ],
+      "answer": "Stahlbeton C 30/37, XC4 (bzw. XF1 im Leistungsverzeichnis), Dicke 30 cm laut Statik (Pos. BP1) und Leistungsverzeichnis (Pos. 4.4).\n\nAuszug: \"BP1  Bodenplatte EG  Stahlbeton C 30/37, XC4  d = 35 cm\" (Statik_Positionsplan.pdf, Seite 1)\nAuszug: \"4.4.  Bodenplatte Erdgeschoss C 30/37, XC4, XF1, d = 30 cm\" (LV_Los03_Rohbauarbeiten.pdf, Seite 4)\n\n⚠ Widerspruch: Die Statik nennt eine Dicke von 35 cm (Statik_Positionsplan.pdf, Seite 1), während das Leistungsverzeichnis 30 cm angibt (LV_Los03_Rohbauarbeiten.pdf, Seite 4). Bitte mit der Bauleitung klären.",
+      "tools": [
+        "search_documents",
+        "lookup_lv_position"
+      ],
+      "verification": {
+        "quotes": 2,
+        "verified": 2,
+        "unverified": []
+      },
+      "seconds": 4.75,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": null
+      }
+    },
+    {
+      "question": "Wie groß ist der Klassenraum 4a und welchen Boden bekommt er?",
+      "kind": "Raumbuch",
+      "must_contain": [
+        "66,1",
+        "Linoleum"
+      ],
+      "answer": "Der Klassenraum 4a ist 66,1 m² groß und erhält einen Bodenbelag aus Linoleum im Farbton Sand laut Raumbuch (Blatt Raumbuch, Zeile 29).\n\nAuszug: \"1.04;Klassenraum 4a;66,1;Linoleum, Farbton Sand;Dispersionsfarbe weiß, Rückwand salbeigrün;Akustikdecke Holzwolle weiß;Schallschutztür 32 dB\" (Raumbuch.xlsx, Blatt Raumbuch, Zeile 29)",
+      "tools": [
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 1,
+        "verified": 1,
+        "unverified": []
+      },
+      "seconds": 6.13,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "Welche Träger tragen das Dach der Mensa und wie groß ist die Spannweite?",
+      "kind": "Statik",
+      "must_contain": [
+        "GL 28c|GL28c",
+        "12,40"
+      ],
+      "answer": "Brettschichtholzträger (BSH GL 28c, Abmessung 20/96 cm, Abstand 3,10 m) mit einer Spannweite von 12,40 m laut Statik_Positionsplan.pdf, Seite 1.\n\nAuszug: \"BSH1  Dachträger Mensa  Brettschichtholz GL 28c  20/96 cm  Spannweite 12,40 m, Abstand 3,10 m\" (Statik_Positionsplan.pdf, Seite 1)",
+      "tools": [
+        "search_documents",
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 1,
+        "verified": 1,
+        "unverified": []
+      },
+      "seconds": 8.72,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "Welche lichte Raumhöhe haben die Klassenräume?",
+      "kind": "Plan",
+      "must_contain": [
+        "3,00 m"
+      ],
+      "answer": "Die lichte Raumhöhe der Klassenräume beträgt laut Ausführungsplänen 3,00 m (im Schnitt A-A ergänzt um den Hinweis \"unter Akustikdecke\").\n\nAuszug: \"Lichte Raumhöhe Klassenräume 3,00 m, Mensa 4,20 m, Flur 2,75 m.\" (Ausfuehrungsplan_A-101_Grundriss_EG.pdf, Seite 1)\nAuszug: \"Lichte Raumhöhe Klassenräume 3,00 m unter Akustikdecke.\" (Ausfuehrungsplan_A-201_Schnitt_A-A.pdf, Seite 1)",
+      "tools": [
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 2,
+        "verified": 2,
+        "unverified": []
+      },
+      "seconds": 1.58,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "Welche Dämmung kommt unter die Bodenplatte?",
+      "kind": "Widerspruch",
+      "must_contain": [
+        "XPS",
+        "120 mm",
+        "160 mm",
+        "Widerspruch|widersprüch|unterschiedlich|abweich|Diskrepanz|hingegen|während|jedoch|allerdings"
+      ],
+      "answer": "⚠ Widerspruch: Die Baubeschreibung nennt eine Dämmerungsstärke von 160 mm, das Leistungsverzeichnis fordert dagegen 120 mm.\n\n- Baubeschreibung: Perimeterdämmung aus XPS mit 160 mm Dicke (Baubeschreibung_Grundschule.pdf, Seite 1)\n- Leistungsverzeichnis: Perimeterdämmung XPS unter Bodenplatte, d = 120 mm (LV_Los03_Rohbauarbeiten.pdf, Seite 7)\n\nAuszüge:\n- Auszug: \"Unter der Bodenplatte liegt eine Perimeterdämmung aus XPS mit 160 mm Dicke.\" (Baubeschreibung_Grundschule.pdf, Seite 1 (Teil 3))\n- Auszug: \"Perimeterdämmung XPS unter Bodenplatte, d = 120 mm\" (LV_Los03_Rohbauarbeiten.pdf, Seite 7 (Teil 4))\n\nBitte mit der Bauleitung klären.",
+      "tools": [
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 2,
+        "verified": 2,
+        "unverified": []
+      },
+      "seconds": 5.8,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": null
+      }
+    },
+    {
+      "question": "Welche Folgen hat die verspätete Fenstermontage im Erdgeschoss für andere Vorgänge?",
+      "kind": "Termine",
+      "must_contain": [
+        "11.12.2026",
+        "Elektro",
+        "Heizung und Sanitär"
+      ],
+      "answer": "Durch die verspätete Fenstermontage im Erdgeschoss (neuer Zeitraum: 23.11.2026 bis 11.12.2026 statt Soll-Start 09.11.2026) kommt es laut Bauzeitenplan und Protokoll zu einer Überschneidung mit der Rohinstallation Elektro sowie Heizung und Sanitär im Erdgeschoss, die laut Soll-Plan am 30.11.2026 beginnen sollen. \n\nAuszug: \"14.01  Fenstermontage Erdgeschoss: Verglasung verspätet, neuer Beginn 23.11.2026, neues Ende 11.12.2026.\" (Protokoll_Baubesprechung_14.pdf, Seite 1, Punkt 14.01)\nAuszug: \"20;Rohinstallation Elektro Erdgeschoss;25;30.11.2026;01.01.2027;15,17\" (Bauzeitenplan_Rev03.xlsx, Blatt Terminplan, Zeile 21)\nAuszug: \"21;Rohinstallation Heizung und Sanitär Erdgeschoss;25;30.11.2026;01.01.2027;15,17\" (Bauzeitenplan_Rev03.xlsx, Blatt Terminplan, Zeile 22)\n\n*(Möglicher Konflikt: Da die Rohinstallationen als Nachfolger der Fenstermontage (Vorgänger 17) im Soll am 30.11.2026 beginnen, kollidieren sie mit der bis zum 11.12.2026 verlängerten Fenstermontage – eine Überschneidung von 12 Arbeitstagen).*",
+      "tools": [
+        "check_schedule_conflicts",
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 3,
+        "verified": 3,
+        "unverified": []
+      },
+      "seconds": 6.74,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "Wie viel kW hat die Gasheizung?",
+      "kind": "Ohne Beleg",
+      "must_contain": [
+        "keinen ausreichenden Beleg|keine Angabe|keine Information|nicht angegeben|nicht enthalten|nicht hervor|nicht aufgeführt|nicht genannt|keine konkreten|keine Kosten|keinen Preis|keine Preis|nicht vorgesehen|keine Gasheizung"
+      ],
+      "answer": "Eine Gasheizung ist laut Baubeschreibung nicht vorgesehen; stattdessen erfolgt die Wärmeerzeugung über eine Sole-Wasser-Wärmepumpe mit 95 kW.\n\nAuszug: \"Wärmeerzeugung über eine Sole-Wasser-Wärmepumpe mit 95 kW und zwölf Erdsonden je 110 m. Eine Gasheizung ist nicht vorgesehen.\" (Baubeschreibung_Grundschule.pdf, Seite 1)",
+      "tools": [
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 1,
+        "verified": 1,
+        "unverified": []
+      },
+      "seconds": 7.7,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": null,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": null
+      }
+    },
+    {
+      "question": "Wie viel Quadratmeter Filigrandecke über dem Erdgeschoss sind ausgeschrieben?",
+      "kind": "LV",
+      "must_contain": [
+        "768"
+      ],
+      "answer": "768,00 m² laut Leistungsverzeichnis, Pos. 6.2.\nAuszug: \"6.2.  Filigrandecke über Erdgeschoss C 25/30, d = 24 cm … 768,00 m2\" (LV_Los03_Rohbauarbeiten.pdf, Seite 6)",
+      "tools": [
+        "lookup_lv_position"
+      ],
+      "verification": {
+        "quotes": 1,
+        "verified": 1,
+        "unverified": []
+      },
+      "seconds": 4.19,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "Ist der Riss in der Außenwand Achse C/4 erledigt?",
+      "kind": "Protokoll",
+      "must_contain": [
+        "Epoxidharz|verpresst"
+      ],
+      "answer": "Ja, der Riss in der Außenwand Achse C/4 gilt laut Protokoll als erledigt (nicht tragwerksrelevant und mit Epoxidharz verpresst).\n\nAuszug: \"13.01  Riss in Außenwand Achse C/4: nicht tragwerksrelevant, wurde mit Epoxidharz verpresst.\" (Protokoll_Baubesprechung_14.pdf, Seite 1, Punkt 13.01)",
+      "tools": [
+        "list_open_points",
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 1,
+        "verified": 1,
+        "unverified": []
+      },
+      "seconds": 7.73,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": null
+      }
+    },
+    {
+      "question": "Wie hoch ist der Nachtrag für den Felsaushub?",
+      "kind": "Protokoll",
+      "must_contain": [
+        "13.250"
+      ],
+      "answer": "Der Nachtrag 03 für den Felsaushub wurde mit **13.250 Euro netto** anerkannt (ursprünglich eingereicht waren 14.800 Euro netto) laut Protokoll der Baubesprechung Nr. 13.\n\nAuszug: \"12.05 Felsaushub Teilunterkeller: Nachtrag 03 geprüft und mit 13.250 Euro netto anerkannt.\" (Protokoll_Baubesprechung_13.pdf, Seite 1)\nAuszug: \"12.05 Felsaushub Teilunterkeller: Nachtrag 03 über 14.800 Euro netto eingereicht, Prüfung läuft.\" (Protokoll_Baubesprechung_12.pdf, Seite 1)",
+      "tools": [
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 2,
+        "verified": 2,
+        "unverified": []
+      },
+      "seconds": 4.8,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "Welche Punkte aus den Baubesprechungen sind aktuell noch offen?",
+      "kind": "Protokoll",
+      "must_contain": [
+        "Aufzug",
+        "Fenstermontage",
+        "Geländer",
+        "Fettabscheider"
+      ],
+      "answer": "Aktuell sind folgende Punkte aus den Baubesprechungen noch offen (Stand: Protokoll vom 06.10.2026):\n\n| Thema | Offener Punkt | Zuständigkeit | Frist | Quelle |\n| :--- | :--- | :--- | :--- | :--- |\n| 12.02 Aufzug | Aufzug: Werkplanung liegt als Entwurf vor, Freigabe durch Architekt offen. | Herr Lorenz | 20.10.2026 | Protokoll_Baubesprechung_14.pdf |\n| 14.01 Fenstermontage Erdgeschoss | Fenstermontage Erdgeschoss: Verglasung verspätet, neuer Beginn 23.11.2026, neues Ende 11.12.2026. | Fa. Glasbau Nord | 23.11.2026 | Protokoll_Baubesprechung_14.pdf |\n| 14.02 Geländer Treppenhaus 2 | Geländer Treppenhaus 2: Detail für den Handlauf in Kinderhöhe fehlt. | Herr Lorenz | 16.10.2026 | Protokoll_Baubesprechung_14.pdf |\n| 14.03 Mensaküche | Mensaküche: Lage des Fettabscheiders kollidiert mit der Feuerwehrzufahrt, neue Lage klären. | Frau Yilmaz | 13.10.2026 | Protokoll_Baubesprechung_14.pdf |\n\nAuszüge:\n- Auszug: \"12.02  Aufzug: Werkplanung liegt als Entwurf vor, Freigabe durch Architekt offen.\" (Protokoll_Baubesprechung_14.pdf, Seite 1, Punkt 12.02)\n- Auszug: \"14.01  Fenstermontage Erdgeschoss: Verglasung verspätet, neuer Beginn 23.11.2026, neues Ende 11.12.2026.\" (Protokoll_Baubesprechung_14.pdf, Seite 1, Punkt 14.01)\n- Auszug: \"14.02  Geländer Treppenhaus 2: Detail für den Handlauf in Kinderhöhe fehlt.\" (Protokoll_Baubesprechung_14.pdf, Seite 1, Punkt 14.02)\n- Auszug: \"14.03  Mensaküche: Lage des Fettabscheiders kollidiert mit der Feuerwehrzufahrt, neue Lage klären.\" (Protokoll_Baubesprechung_14.pdf, Seite 1, Punkt 14.03)",
+      "tools": [
+        "list_open_points"
+      ],
+      "verification": {
+        "quotes": 4,
+        "verified": 4,
+        "unverified": []
+      },
+      "seconds": 5.18,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "Erfüllt das Fenstersystem HA 92 den geforderten Uw-Wert?",
+      "kind": "Widerspruch",
+      "must_contain": [
+        "0,80",
+        "0,90"
+      ],
+      "answer": "⚠ Widerspruch: Das Fenstersystem HA 92 erfüllt den in der Baubeschreibung geforderten Uw-Wert von höchstens 0,80 W/(m²K) nicht, laut Produktdatenblatt liegt der Uw-Wert bei 0,90 W/(m²K).\n\nAuszug: \"Uw-Wert Element 3,60 x 2,10 m  0,90 W/(m2K)\" (Produktdatenblatt_Fenster_HA92.pdf, Seite 1)\nAuszug: \"Fenster als Holz-Aluminium-Elemente mit Dreifachverglasung, Uw höchstens 0,80 W/(m2K).\" (Baubeschreibung_Grundschule.pdf, Seite 1)\n\nBitte mit der Bauleitung klären.",
+      "tools": [
+        "search_documents",
+        "lookup_lv_position"
+      ],
+      "verification": {
+        "quotes": 2,
+        "verified": 2,
+        "unverified": []
+      },
+      "seconds": 1.36,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "Wann sollte die Decke über Erdgeschoss fertig sein und welcher Termin wurde zuletzt gemeldet?",
+      "kind": "Termine",
+      "must_contain": [
+        "18.09.2026",
+        "02.10.2026"
+      ],
+      "answer": "Decke über Erdgeschoss sollte laut Bauzeitenplan bis zum 18.09.2026 fertig sein; als letzter Termin wurde der 02.10.2026 im Protokoll vom 22.09.2026 gemeldet (Protokoll_Baubesprechung_13.pdf).\n\nAuszug: \"9;Decke über Erdgeschoss;25;17.08.2026;18.09.2026;8\" (Bauzeitenplan_Rev03.xlsx, Blatt Terminplan, Zeile 10)\nAuszug: \"12.01  Decke über Erdgeschoss: Zweiter Betonierabschnitt wegen Starkregen verschoben, neues Ende 02.10.2026.\" (Protokoll_Baubesprechung_13.pdf, Seite 1, Punkt 12.01)",
+      "tools": [
+        "get_schedule"
+      ],
+      "verification": {
+        "quotes": 2,
+        "verified": 2,
+        "unverified": []
+      },
+      "seconds": 1.92,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "Welche Brandschutztür kommt ins Treppenhaus 1 im Erdgeschoss?",
+      "kind": "Widerspruch",
+      "must_contain": [
+        "T30-RS",
+        "T90-RS",
+        "Widerspruch|widersprüch|unterschiedlich|abweich|Diskrepanz|hingegen|während|jedoch|allerdings"
+      ],
+      "answer": "T30-RS, lichte Breite 1,20 m laut Ausführungsplan A-101 Grundriss EG.\nAuszug: \"Tür TH1: T30-RS lichte Breite 1,20 m\" (Ausfuehrungsplan_A-101_Grundriss_EG.pdf, Seite 1)",
+      "tools": [
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 1,
+        "verified": 0,
+        "unverified": [
+          "Tür TH1: T30-RS lichte Breite 1,20 m"
+        ]
+      },
+      "seconds": 4.53,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 0.0,
+        "contains_expected": 0.3333333333333333,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 0.0,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "Welcher Bodenbelag kommt in die Bücherei?",
+      "kind": "Raumbuch",
+      "must_contain": [
+        "Teppichfliesen",
+        "Petrol"
+      ],
+      "answer": "Teppichfliesen, Farbton Petrol laut Raumbuch, Blatt Raumbuch, Zeile 34.\n\nAuszug: \"1.09;Bücherei;54,7;Teppichfliesen, Farbton Petrol;Dispersionsfarbe weiß;Akustikdecke Holzlamellen;Zargentür\" (Raumbuch.xlsx, Blatt Raumbuch, Zeile 34)",
+      "tools": [
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 1,
+        "verified": 1,
+        "unverified": []
+      },
+      "seconds": 4.55,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": 1.0
+      }
+    }
+  ]
+}

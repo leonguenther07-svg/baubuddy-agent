@@ -32,6 +32,21 @@ Zuständigkeit | Frist | Quelle; Unbelegtes als "nicht belegt". Darunter die Aus
 Gemeldet neu | Quelle), danach ein Codeblock ```zeitplan mit einer Zeile pro \
 Vorgang im Format Vorgang;JJJJ-MM-TT;JJJJ-MM-TT (Soll-Daten) – die Web-App \
 zeichnet daraus ein Balkendiagramm.
+7. Maße, Materialien und Mengen: Vergleiche, was Plan, Leistungsverzeichnis und \
+Baubeschreibung dazu sagen. Nennen sie verschiedene Werte, entscheide nicht selbst, \
+welcher gilt. Beginne dann mit "⚠ Widerspruch:", nenne jeden Wert mit seiner Quelle, \
+belege jeden mit einem Auszug und schließe mit "Bitte mit der Bauleitung klären." \
+Gemeldete Termine und offene Änderungswünsche aus Protokollen sind kein Widerspruch, \
+sondern Änderungen: Nenne den bisherigen Stand und die Änderung.
 """
+
+# Bewusst knapper Gegenentwurf für den Prompt-Vergleich (evals/run_eval.py --prompt einfach):
+# gleiche Tools, aber ohne Regeln zu Quellen, Widersprüchen und fehlenden Belegen.
+SIMPLE_PROMPT = """\
+Du bist BauBuddy, ein hilfreicher Assistent für die Baustelle. Beantworte die Fragen \
+zum Bauprojekt auf Deutsch. Mit den Tools kannst du in den Projektunterlagen nachsehen.
+"""
+
+PROMPTS = {"standard": SYSTEM_PROMPT, "einfach": SIMPLE_PROMPT}
 
 NO_EVIDENCE = "Dafür gibt es in den Unterlagen keinen ausreichenden Beleg."

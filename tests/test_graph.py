@@ -20,6 +20,20 @@ def test_verify_quotes():
     assert verify_quotes(ok, evidence) == {"quotes": 1, "verified": 1, "unverified": []}
     assert verify_quotes(ok + "\n" + bad, evidence)["unverified"] == ["außen grau"]
     assert verify_quotes("Keine Zitate.", evidence)["quotes"] == 0
+    shortened = 'Auszug: "Fenster: Kunststoff, [...] innen weiß" (Baubeschreibung.md, Zeile 9)'
+    assert verify_quotes(shortened, evidence)["unverified"] == []
+
+
+def test_verify_quotes_in_lists():
+    """Zitatlisten ohne "Auszug:" werden ebenfalls geprüft, normale Aufzählungen nicht."""
+    labelled = '* LV: "Fenster innen weiß" sowie "außen rosa gestreift" (LV.pdf, Seite 4)'
+    result = verify_quotes(labelled, "Fenster innen weiß")
+    assert (result["quotes"], result["unverified"]) == (2, ["außen rosa gestreift"])
+    answer = (
+        '**Auszug:** "innen weiß" (A)\n* "außen anthrazit" (B)\n- "erfunden" (C)\n- Haustür "Alu" bestellt'
+    )
+    result = verify_quotes(answer, "außen anthrazit RAL 7016, innen weiß")
+    assert result == {"quotes": 3, "verified": 2, "unverified": ["erfunden"]}
 
 
 def test_agent_calls_tool_and_verifies(settings, store):
@@ -65,6 +79,23 @@ def test_conversation_memory_per_thread(settings, store):
     assert "Farbe der Fenster?" not in [m.content for m in llm.calls[2]]
 
 
+def test_follow_up_may_quote_earlier_sources(settings, store):
+    """Rückfrage ohne neuen Tool-Aufruf: Zitat aus der vorigen Quelle gilt, ein erfundenes nicht."""
+    fake = 'Auszug: "innen grau" (Baubeschreibung.md, Zeile 9)'
+    llm = ScriptedChatModel(
+        responses=[
+            tool_call("lookup_lv_position", {"keyword": "Bodenplatte"}),
+            AIMessage(content=ANSWER),
+            AIMessage(content=ANSWER + "\n" + fake),
+        ]
+    )
+    bot = BauBuddy(settings, llm=llm, store=store)
+    first = bot.ask("Welche Betongüte hat die Bodenplatte?")
+    second = bot.ask("Sicher?", first["thread_id"])
+    assert second["tools"] == []
+    assert second["verification"] == {"quotes": 2, "verified": 1, "unverified": ["innen grau"]}
+
+
 def test_iteration_limit_stops_tool_loop(settings, store):
     settings.baubuddy_max_iterations = 2
     llm = ScriptedChatModel(responses=[tool_call("list_documents", call_id=f"c{i}") for i in range(10)])
@@ -89,4 +120,5 @@ def test_stream_events(settings, store):
     types = [e["type"] for e in events]
     assert types.index("tool_start") < types.index("tool_end") < types.index("done")
     assert "".join(e["text"] for e in events if e["type"] == "token").endswith("Soll-Ende 04.12.2026.")
-    assert events[-1] == {"type": "done", "thread_id": "t1"}
+    done = events[-1]
+    assert (done["type"], done["thread_id"]) == ("done", "t1") and done["run_id"]

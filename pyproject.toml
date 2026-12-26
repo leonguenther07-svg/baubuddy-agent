@@ -14,6 +14,7 @@ dependencies = [
   "langchain-core>=1.9",
   "langchain-anthropic>=1.9",
   "anthropic>=2.18",
+  "langchain-google-genai>=4.6",
   "langchain-chroma>=1.2",
   "chromadb>=1.5",
   "fastembed>=0.9",

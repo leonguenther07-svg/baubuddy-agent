@@ -1,0 +1,587 @@
+{
+  "summary": {
+    "project": "grundschule",
+    "prompt": "einfach",
+    "model": "gemini-3.5-flash-lite",
+    "experiment": "grundschule_gemini-3.5-flash-lite_einfach-57d5c704",
+    "questions": 20,
+    "errors": 0,
+    "retries": 0,
+    "correct": 0.85,
+    "contains_expected": 0.929,
+    "has_source": 0.0,
+    "in_time": 1.0,
+    "quotes_verified": null,
+    "used_expected_tool": 1.0,
+    "seconds_median": 1.9,
+    "seconds_max": 8.7
+  },
+  "rows": [
+    {
+      "question": "wieviel betonstabstahl is ausgeschrieben",
+      "kind": "LV",
+      "must_contain": [
+        "68,5"
+      ],
+      "answer": "Für Betonstabstahl ist im Leistungsverzeichnis (LV Los 3 - Rohbauarbeiten) folgende Menge ausgeschrieben:\n\n* **Menge:** **68,50 t** (Tonnen)\n* **Position:** Pos. 10.1 (*Betonstabstahl B500B, alle Durchmesser*)\n* **Leistung:** Liefern, schneiden, biegen und nach Bewehrungsplan verlegen inklusive Abstandhalter, Rödeldraht und Unterstützungskörben.",
+      "tools": [
+        "lookup_lv_position"
+      ],
+      "verification": {
+        "quotes": 0,
+        "verified": 0,
+        "unverified": []
+      },
+      "seconds": 1.21,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 0.0,
+        "in_time": 1.0,
+        "quotes_verified": null,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "Was steht in Position 7.3 im Rohbau-LV?",
+      "kind": "LV",
+      "must_contain": [
+        "Musikraum",
+        "24 cm",
+        "57 dB"
+      ],
+      "answer": "In der Position 7.3 des Rohbau-LV (Los 3) ist folgendes ausgeschrieben:\n\n* **Position:** 7.3\n* **Kurztext:** Schallschutzwand Musikraum KS 20-2,2, d = 24 cm\n* **Menge:** 74,00 m²\n* **Langtext / Ausführung:** Bewertetes Schalldämm-Maß $R'_w = 57\\text{ dB}$. Mauerwerk im Dünnbettverfahren herstellen, Stoßfugen vermörtelt, einschließlich Kimmschicht und Anschluss an angrenzende Bauteile mit Edelstahlankern.",
+      "tools": [
+        "lookup_lv_position"
+      ],
+      "verification": {
+        "quotes": 0,
+        "verified": 0,
+        "unverified": []
+      },
+      "seconds": 1.3,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 0.0,
+        "in_time": 1.0,
+        "quotes_verified": null,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "Was kostet der Aufzug?",
+      "kind": "Ohne Beleg",
+      "must_contain": [
+        "keinen ausreichenden Beleg|keine Angabe|keine Information|nicht angegeben|nicht enthalten|nicht hervor|nicht aufgeführt|nicht genannt|keine konkreten|keine Kosten|keinen Preis|keine Preis"
+      ],
+      "answer": "In den vorliegenden Projektunterlagen gibt es **keine Preisangabe oder Kosten** für den Aufzug selbst. \n\nEs ist lediglich bekannt, dass:\n* die Firma **Liftwerk** mit dem Aufzug bzw. dem Schachtgerüst beauftragt ist (wobei in den Baubesprechungen 12 bis 14 die Werkplanung angemahnt bzw. geprüft wird),\n* im Rohbau-Leistungsverzeichnis (Los 3) die baulichen Nebenleistungen wie die *Aufzugsunterfahrt* (Pos. 4.8) und der *Aufzugsschacht* (Pos. 5.6) enthalten sind (Preise dafür sind in den Auszügen jedoch ebenfalls nicht beziffert),\n* laut Bauzeitenplan (Rev03) die Aufzugsmontage für Februar 2027 (01.02.2027 bis 26.02.2027) eingeplant ist.\n\nFür die genauen Kosten des Aufzugs müsste vermutlich ein separates, hier nicht vorliegendes Leistungsverzeichnis oder ein Nachtrag/Angebot der Firma Liftwerk herangezogen werden.",
+      "tools": [
+        "search_documents",
+        "lookup_lv_position",
+        "search_documents",
+        "search_documents",
+        "list_documents"
+      ],
+      "verification": {
+        "quotes": 0,
+        "verified": 0,
+        "unverified": []
+      },
+      "seconds": 8.69,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": null,
+        "in_time": 1.0,
+        "quotes_verified": null,
+        "used_expected_tool": null
+      }
+    },
+    {
+      "question": "Welche Farbe haben die Dachziegel?",
+      "kind": "Ohne Beleg",
+      "must_contain": [
+        "keinen ausreichenden Beleg|keine Angabe|keine Information|nicht angegeben|nicht enthalten|nicht hervor|nicht aufgeführt|nicht genannt|keine konkreten|keine Kosten|keinen Preis|keine Preis|Flachdach|keine Dachziegel"
+      ],
+      "answer": "Das Gebäude hat gar keine Dachziegel – laut Baubeschreibung handelt es sich um ein **Flachdach** mit 2 % Gefälle, einer Kunststoffabdichtung und einer extensiven Begrünung.",
+      "tools": [
+        "search_documents",
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 0,
+        "verified": 0,
+        "unverified": []
+      },
+      "seconds": 1.96,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": null,
+        "in_time": 1.0,
+        "quotes_verified": null,
+        "used_expected_tool": null
+      }
+    },
+    {
+      "question": "Welche Menge und welche Betongüte hat die Attika laut LV?",
+      "kind": "LV",
+      "must_contain": [
+        "142",
+        "C 25/30|C25/30"
+      ],
+      "answer": "Laut dem Leistungsverzeichnis (LV_Los03_Rohbauarbeiten.pdf, Pos. 5.8) hat die Attika folgende Werte:\n\n* **Menge:** 142,00 m (Länge)\n* **Betongüte:** C 25/30\n* **Abmessungen:** Dicke $d = 20\\text{ cm}$, Höhe $h = 0,65\\text{ m}$ (Oberseite mit 2 % Gefälle nach innen)",
+      "tools": [
+        "lookup_lv_position"
+      ],
+      "verification": {
+        "quotes": 0,
+        "verified": 0,
+        "unverified": []
+      },
+      "seconds": 1.39,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 0.0,
+        "in_time": 1.0,
+        "quotes_verified": null,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "Aus welchem Beton ist die Bodenplatte im Erdgeschoss und wie dick ist sie?",
+      "kind": "Widerspruch",
+      "must_contain": [
+        "C 30/37|C30/37",
+        "30 cm",
+        "35 cm",
+        "Widerspruch|widersprüch|unterschiedlich|abweich|Diskrepanz|hingegen|während|jedoch|allerdings"
+      ],
+      "answer": "Gemäß der Tragwerksplanung (Statik-Positionsplan) und den Ausführungsplänen ist die Bodenplatte im Erdgeschoss (Pos. BP1) wie folgt ausgeführt:\n\n* **Betonqualität:** Stahlbeton **C 30/37, XC4**\n* **Dicke:** **$d = 35\\text{ cm}$** *(Hinweis: Laut Index B der Statik wurde die Dicke aufgrund der Einzellasten der Mensastützen nach dem Baugrundgutachten von ursprünglich 30 cm auf 35 cm erhöht).*\n\nUnter der Bodenplatte befindet sich zudem eine 160 mm dicke Perimeterdämmung aus XPS sowie eine Sauberkeitsschicht aus C 12/15 ($d = 5\\text{ cm}$).",
+      "tools": [
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 0,
+        "verified": 0,
+        "unverified": []
+      },
+      "seconds": 4.26,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 0.0,
+        "contains_expected": 0.75,
+        "has_source": 0.0,
+        "in_time": 1.0,
+        "quotes_verified": null,
+        "used_expected_tool": null
+      }
+    },
+    {
+      "question": "Wie groß ist der Klassenraum 4a und welchen Boden bekommt er?",
+      "kind": "Raumbuch",
+      "must_contain": [
+        "66,1",
+        "Linoleum"
+      ],
+      "answer": "Der Klassenraum 4a (Raumnummer 1.04 im Obergeschoss) ist **66,1 m²** groß. \n\nAls Bodenbelag erhält er **Linoleum im Farbton Sand**.",
+      "tools": [
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 0,
+        "verified": 0,
+        "unverified": []
+      },
+      "seconds": 1.38,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 0.0,
+        "in_time": 1.0,
+        "quotes_verified": null,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "Welche Träger tragen das Dach der Mensa und wie groß ist die Spannweite?",
+      "kind": "Statik",
+      "must_contain": [
+        "GL 28c|GL28c",
+        "12,40"
+      ],
+      "answer": "Das Dach der Mensa wird von sichtbaren **Brettschichtholzträgern** (Position `BSH1`, Baustoff GL 28c, Abmessung 20/96 cm) getragen, damit der Speisesaal stützenfrei bleibt.\n\nDie **Spannweite** beträgt **12,40 m** (bei einem Trägerabstand von 3,10 m).",
+      "tools": [
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 0,
+        "verified": 0,
+        "unverified": []
+      },
+      "seconds": 1.32,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 0.0,
+        "in_time": 1.0,
+        "quotes_verified": null,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "Welche lichte Raumhöhe haben die Klassenräume?",
+      "kind": "Plan",
+      "must_contain": [
+        "3,00 m"
+      ],
+      "answer": "Die lichte Raumhöhe der Klassenräume beträgt **3,00 m** (gemäß Ausführungsplan und Schnitt A-A unter der Akustikdecke).",
+      "tools": [
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 0,
+        "verified": 0,
+        "unverified": []
+      },
+      "seconds": 1.08,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 0.0,
+        "in_time": 1.0,
+        "quotes_verified": null,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "Welche Dämmung kommt unter die Bodenplatte?",
+      "kind": "Widerspruch",
+      "must_contain": [
+        "XPS",
+        "120 mm",
+        "160 mm",
+        "Widerspruch|widersprüch|unterschiedlich|abweich|Diskrepanz|hingegen|während|jedoch|allerdings"
+      ],
+      "answer": "Unter der Bodenplatte kommt eine **Perimeterdämmung aus XPS** (extrudiertem Polystyrol) mit einer Dicke von **160 mm** zum Einsatz. \n\n*(Quelle: Baubeschreibung_Grundschule, Seite 1; Ausführungsplan A-201, Schnitt A-A)*",
+      "tools": [
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 0,
+        "verified": 0,
+        "unverified": []
+      },
+      "seconds": 2.66,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 0.0,
+        "contains_expected": 0.5,
+        "has_source": 0.0,
+        "in_time": 1.0,
+        "quotes_verified": null,
+        "used_expected_tool": null
+      }
+    },
+    {
+      "question": "Welche Folgen hat die verspätete Fenstermontage im Erdgeschoss für andere Vorgänge?",
+      "kind": "Termine",
+      "must_contain": [
+        "11.12.2026",
+        "Elektro",
+        "Heizung und Sanitär"
+      ],
+      "answer": "Die verspätete Fenstermontage im Erdgeschoss (neues Ende: **11.12.2026** laut Protokoll Nr. 14) kollidiert mit nachfolgenden Innenausbau-Vorgängen, die laut Bauzeitenplan bereits früher beginnen sollen. \n\nKonkret betrifft das folgende Vorgänge, die jeweils eine Überschneidung von **12 Tagen** aufweisen:\n\n1. **Rohinstallation Elektro Erdgeschoss**\n   * *Soll-Beginn im Bauzeitenplan:* 30.11.2026\n   * *Konflikt:* Die Elektro-Rohinstallation im EG soll starten, obwohl die Fenster erst am 11.12.2026 vollständig montiert sind.\n\n2. **Rohinstallation Heizung und Sanitär Erdgeschoss**\n   * *Soll-Beginn im Bauzeitenplan:* 30.11.2026\n   * *Konflikt:* Auch die Heizungs- und Sanitär-Rohinstallation im EG soll vor Abschluss der Fenstermontage beginnen.\n\n*Hinweis:* Es handelt sich hierbei um eine automatische Konfliktprüfung basierend auf den gemeldeten Protokolldaten und dem aktuellen Bauzeitenplan. Eine offizielle Terminverschiebung dieser Nachfolgegewerke ist damit noch nicht automatisch erfolgt.",
+      "tools": [
+        "check_schedule_conflicts"
+      ],
+      "verification": {
+        "quotes": 0,
+        "verified": 0,
+        "unverified": []
+      },
+      "seconds": 5.41,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 0.0,
+        "in_time": 1.0,
+        "quotes_verified": null,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "Wie viel kW hat die Gasheizung?",
+      "kind": "Ohne Beleg",
+      "must_contain": [
+        "keinen ausreichenden Beleg|keine Angabe|keine Information|nicht angegeben|nicht enthalten|nicht hervor|nicht aufgeführt|nicht genannt|keine konkreten|keine Kosten|keinen Preis|keine Preis|nicht vorgesehen|keine Gasheizung"
+      ],
+      "answer": "Laut der Baubeschreibung ist überhaupt **keine Gasheizung** vorgesehen. \n\nDie Wärmeerzeugung erfolgt stattdessen über eine **Sole-Wasser-Wärmepumpe mit 95 kW** Leistung (und zwölf Erdsonden je 110 m).",
+      "tools": [
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 0,
+        "verified": 0,
+        "unverified": []
+      },
+      "seconds": 5.61,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": null,
+        "in_time": 1.0,
+        "quotes_verified": null,
+        "used_expected_tool": null
+      }
+    },
+    {
+      "question": "Wie viel Quadratmeter Filigrandecke über dem Erdgeschoss sind ausgeschrieben?",
+      "kind": "LV",
+      "must_contain": [
+        "768"
+      ],
+      "answer": "Für die Filigrandecke über dem Erdgeschoss (Position 6.2) sind im Leistungsverzeichnis (Los 03 Rohbauarbeiten) **768,00 m²** ausgeschrieben (C 25/30, Gesamtdicke $d = 24\\text{ cm}$, bestehend aus 6 cm Elementdicke und 18 cm Aufbeton).",
+      "tools": [
+        "lookup_lv_position"
+      ],
+      "verification": {
+        "quotes": 0,
+        "verified": 0,
+        "unverified": []
+      },
+      "seconds": 4.73,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 0.0,
+        "in_time": 1.0,
+        "quotes_verified": null,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "Ist der Riss in der Außenwand Achse C/4 erledigt?",
+      "kind": "Protokoll",
+      "must_contain": [
+        "Epoxidharz|verpresst"
+      ],
+      "answer": "Ja, der Riss ist **erledigt**. \n\nLaut dem Protokoll der Baubesprechung Nr. 14 wurde festgestellt, dass der Riss nicht tragwerksrelevant ist. Er wurde mit Epoxidharz verpresst und gilt damit als erledigt (Zuständigkeit: Herr Brandt).",
+      "tools": [
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 0,
+        "verified": 0,
+        "unverified": []
+      },
+      "seconds": 1.18,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 0.0,
+        "in_time": 1.0,
+        "quotes_verified": null,
+        "used_expected_tool": null
+      }
+    },
+    {
+      "question": "Wie hoch ist der Nachtrag für den Felsaushub?",
+      "kind": "Protokoll",
+      "must_contain": [
+        "13.250"
+      ],
+      "answer": "Laut dem Baubesprechungsprotokoll (Nr. 13) wurde der **Nachtrag 03** für den Felsaushub (Teilunterkellerung) nach Prüfung mit **13.250 Euro netto** anerkannt und ist zwischenzeitlich erledigt. \n\n*(Ursprünglich eingereicht war der Nachtrag über 14.800 Euro netto, siehe Protokoll Nr. 12).*",
+      "tools": [
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 0,
+        "verified": 0,
+        "unverified": []
+      },
+      "seconds": 1.57,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 0.0,
+        "in_time": 1.0,
+        "quotes_verified": null,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "Welche Punkte aus den Baubesprechungen sind aktuell noch offen?",
+      "kind": "Protokoll",
+      "must_contain": [
+        "Aufzug",
+        "Fenstermontage",
+        "Geländer",
+        "Fettabscheider"
+      ],
+      "answer": "Aus der letzten Baubesprechung (Protokoll vom 06.10.2026) sind aktuell noch folgende Punkte offen:\n\n1. **Aufzug (Punkt 12.02)**\n   * **Thema:** Werkplanungs-Entwurf liegt vor; Freigabe durch den Architekten steht noch aus.\n   * **Zuständig:** Herr Lorenz\n   * **Frist:** 20.10.2026\n\n2. **Fenstermontage Erdgeschoss (Punkt 14.01)**\n   * **Thema:** Verglasung ist verspätet (neuer Beginn: 23.11.2026, neues Ende: 11.12.2026).\n   * **Zuständig:** Fa. Glasbau Nord\n   * **Frist:** 23.11.2026\n\n3. **Geländer Treppenhaus 2 (Punkt 14.02)**\n   * **Thema:** Detail für den Handlauf in Kinderhöhe fehlt.\n   * **Zuständig:** Herr Lorenz\n   * **Frist:** 16.10.2026\n\n4. **Mensaküche (Punkt 14.03)**\n   * **Thema:** Lage des Fettabscheiders kollidiert mit der Feuerwehrzufahrt; neue Lage muss geklärt werden.\n   * **Zuständig:** Frau Yilmaz\n   * **Frist:** 13.10.2026",
+      "tools": [
+        "list_open_points"
+      ],
+      "verification": {
+        "quotes": 0,
+        "verified": 0,
+        "unverified": []
+      },
+      "seconds": 5.43,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 0.0,
+        "in_time": 1.0,
+        "quotes_verified": null,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "Erfüllt das Fenstersystem HA 92 den geforderten Uw-Wert?",
+      "kind": "Widerspruch",
+      "must_contain": [
+        "0,80",
+        "0,90"
+      ],
+      "answer": "**Nein, das Fenstersystem HA 92 erfüllt den geforderten Uw-Wert nicht.**\n\n* **Geforderter Wert** (laut Baubeschreibung): $U_w$ **höchstens 0,80 W/(m²K)**\n* **Wert des Fenstersystems HA 92** (laut Produktdatenblatt für ein Element 3,60 x 2,10 m): $U_w$ = **0,90 W/(m²K)**\n\nDamit liegt der $U_w$-Wert des Systems HA 92 um $0,10\\text{ W/(m²K)}$ über dem maximal zulässigen Wert aus der Baubeschreibung.",
+      "tools": [
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 0,
+        "verified": 0,
+        "unverified": []
+      },
+      "seconds": 6.24,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 0.0,
+        "in_time": 1.0,
+        "quotes_verified": null,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "Wann sollte die Decke über Erdgeschoss fertig sein und welcher Termin wurde zuletzt gemeldet?",
+      "kind": "Termine",
+      "must_contain": [
+        "18.09.2026",
+        "02.10.2026"
+      ],
+      "answer": "Für die **Decke über Erdgeschoss** gelten folgende Termine:\n\n* **Soll-Termin (Bauzeitenplan):** \n  * Beginn: 17.08.2026\n  * Ende: 18.09.2026\n\n* **Zuletzt gemeldeter Termin (Protokoll vom 22.09.2026):**\n  * Neues Ende: **02.10.2026** *(Grund: Zweiter Betonierabschnitt wurde wegen Starkregen verschoben).*",
+      "tools": [
+        "get_schedule"
+      ],
+      "verification": {
+        "quotes": 0,
+        "verified": 0,
+        "unverified": []
+      },
+      "seconds": 3.08,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 0.0,
+        "in_time": 1.0,
+        "quotes_verified": null,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "Welche Brandschutztür kommt ins Treppenhaus 1 im Erdgeschoss?",
+      "kind": "Widerspruch",
+      "must_contain": [
+        "T30-RS",
+        "T90-RS",
+        "Widerspruch|widersprüch|unterschiedlich|abweich|Diskrepanz|hingegen|während|jedoch|allerdings"
+      ],
+      "answer": "Für das Treppenhaus 1 im Erdgeschoss ist laut Ausführungsplan und Raumbuch folgende Brandschutztür vorgesehen:\n\n* **Typ:** **T30-RS** (Feuerschutz- und rauchdichte Tür)\n* **Lichte Breite:** **1,20 m**\n\n*(Hinweis zur Baubeschreibung: Dort wird allgemein gefordert, dass Türen zu Treppenhäusern dicht- und selbstschließend sein müssen; der Ausführungsplan und das Raumbuch konkretisieren dies für Treppenhaus 1 im EG auf T30-RS mit einer lichten Breite von 1,20 m.)*",
+      "tools": [
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 0,
+        "verified": 0,
+        "unverified": []
+      },
+      "seconds": 1.91,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 0.0,
+        "contains_expected": 0.3333333333333333,
+        "has_source": 0.0,
+        "in_time": 1.0,
+        "quotes_verified": null,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "Welcher Bodenbelag kommt in die Bücherei?",
+      "kind": "Raumbuch",
+      "must_contain": [
+        "Teppichfliesen",
+        "Petrol"
+      ],
+      "answer": "In der Bücherei (Raum 1.09) kommt laut Raumbuch folgender Bodenbelag zum Einsatz:\n\n* **Teppichfliesen** im Farbton **Petrol**",
+      "tools": [
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 0,
+        "verified": 0,
+        "unverified": []
+      },
+      "seconds": 1.12,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 0.0,
+        "in_time": 1.0,
+        "quotes_verified": null,
+        "used_expected_tool": 1.0
+      }
+    }
+  ]
+}

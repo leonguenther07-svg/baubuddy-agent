@@ -1,0 +1,449 @@
+{
+  "summary": {
+    "project": "formulierungen",
+    "prompt": "standard",
+    "model": "gemini-3.5-flash-lite",
+    "experiment": "formulierungen_gemini-3.5-flash-lite_standard-f0ec721e",
+    "questions": 15,
+    "errors": 0,
+    "retries": 0,
+    "correct": 1.0,
+    "contains_expected": 1.0,
+    "has_source": 1.0,
+    "in_time": 1.0,
+    "quotes_verified": 0.967,
+    "used_expected_tool": null,
+    "seconds_median": 2.1,
+    "seconds_max": 7.3
+  },
+  "rows": [
+    {
+      "question": "In welcher Höhe wurde der Nachtrag für den Felsaushub anerkannt?",
+      "kind": "Ganzer Satz",
+      "must_contain": [
+        "13.250"
+      ],
+      "answer": "Der Nachtrag für den Felsaushub (Nachtrag 03) wurde mit 13.250 Euro netto anerkannt laut Protokoll_Baubesprechung_13.pdf, Seite 1.\n\nAuszug: \"12.05  Felsaushub Teilunterkeller: Nachtrag 03 geprüft und mit 13.250 Euro netto anerkannt.\" (Protokoll_Baubesprechung_13.pdf, Seite 1)",
+      "tools": [
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 1,
+        "verified": 1,
+        "unverified": []
+      },
+      "seconds": 4.55,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": null
+      }
+    },
+    {
+      "question": "Bücherei Boden",
+      "kind": "Stichworte",
+      "must_contain": [
+        "Teppichfliesen",
+        "Petrol"
+      ],
+      "answer": "Teppichfliesen in Farbton Petrol laut Raumbuch (Raum 1.09).\n\nAuszug: \"1.09;Bücherei;54,7;Teppichfliesen, Farbton Petrol;Dispersionsfarbe weiß;Akustikdecke Holzlamellen;Zargentür\" (Raumbuch.xlsx, Blatt Raumbuch, Zeile 34)",
+      "tools": [
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 1,
+        "verified": 1,
+        "unverified": []
+      },
+      "seconds": 1.31,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": null
+      }
+    },
+    {
+      "question": "Nachtrag Fels Betrag",
+      "kind": "Stichworte",
+      "must_contain": [
+        "13.250"
+      ],
+      "answer": "Felsaushub Teilunterkeller: Nachtrag 03 wurde eingereicht über 14.800 Euro netto (Protokoll Baubesprechung 12 vom 12.05.2026) und später mit 13.250 Euro netto anerkannt (Protokoll Baubesprechung 13).\n\nAuszug: \"12.05 Felsaushub Teilunterkeller: Nachtrag 03 über 14.800 Euro netto eingereicht, Prüfung läuft.\" (Protokoll_Baubesprechung_12.pdf, Seite 1)\nAuszug: \"12.05 Felsaushub Teilunterkeller: Nachtrag 03 geprüft und mit 13.250 Euro netto anerkannt.\" (Protokoll_Baubesprechung_13.pdf, Seite 1)",
+      "tools": [
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 2,
+        "verified": 2,
+        "unverified": []
+      },
+      "seconds": 7.32,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": null
+      }
+    },
+    {
+      "question": "Wann sollte die Decke über dem Erdgeschoss fertig sein, und welcher Termin gilt laut Protokoll?",
+      "kind": "Ganzer Satz",
+      "must_contain": [
+        "18.09.2026",
+        "02.10.2026"
+      ],
+      "answer": "Decke über Erdgeschoss: Soll-Ende 18.09.2026 laut Bauzeitenplan, zuletzt gemeldetes neues Ende 02.10.2026 laut Protokoll vom 22.09.2026.\n\nAuszug: \"9;Decke über Erdgeschoss;25;17.08.2026;18.09.2026;8\" (Bauzeitenplan_Rev03.xlsx, Blatt Terminplan, Zeile 10)\nAuszug: \"12.01  Decke über Erdgeschoss: Lieferengpass bei Filigranplatten, neues Ende 25.09.2026. Rohbauer stellt zweite Kolonne.\" (Protokoll_Baubesprechung_12.pdf, Seite 1, Punkt 12.01)\nAuszug: \"12.01  Decke über Erdgeschoss: Zweiter Betonierabschnitt wegen Starkregen verschoben, neues Ende 02.10.2026.\" (Protokoll_Baubesprechung_13.pdf, Seite 1, Punkt 12.01)",
+      "tools": [
+        "get_schedule"
+      ],
+      "verification": {
+        "quotes": 3,
+        "verified": 3,
+        "unverified": []
+      },
+      "seconds": 1.24,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": null
+      }
+    },
+    {
+      "question": "ey wie dik is die bodenplate im eg un was fürn beton",
+      "kind": "Tippfehler, Umgangssprache",
+      "must_contain": [
+        "C 30/37|C30/37",
+        "30 cm",
+        "35 cm"
+      ],
+      "answer": "⚠ Widerspruch: Die Unterlagen nennen unterschiedliche Angaben zur Dicke und zum Beton der Bodenplatte im Erdgeschoss:\n\n- **Leistungsverzeichnis** (Pos. 4.4): Beton C 30/37, XC4, XF1, Dicke $d = 30\\text{ cm}$.\n  Auszug: \"4.4.  Bodenplatte Erdgeschoss C 30/37, XC4, XF1, d = 30 cm\" (LV_Los03_Rohbauarbeiten.pdf, Seite 4)\n\n- **Statik / Positionsplan** (Index B): Stahlbeton C 30/37, XC4, Dicke $d = 35\\text{ cm}$ (erhöht wegen Einzellasten der Mensastützen).\n  Auszug: \"BP1  Bodenplatte EG  Stahlbeton C 30/37, XC4  d = 35 cm  Matten Q 524 A oben und unten\" (Statik_Positionsplan.pdf, Seite 1)\n  Auszug: \"Index B: Dicke der Bodenplatte EG (Pos. BP1) von 30 cm auf 35 cm erhöht, Grund: Einzellasten der Mensastützen nach Baugrundgutachten.\" (Statik_Positionsplan.pdf, Seite 1)\n\nBitte mit der Bauleitung klären.",
+      "tools": [
+        "search_documents",
+        "lookup_lv_position"
+      ],
+      "verification": {
+        "quotes": 3,
+        "verified": 3,
+        "unverified": []
+      },
+      "seconds": 1.64,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": null
+      }
+    },
+    {
+      "question": "was kostn der aufzuch",
+      "kind": "Tippfehler, Umgangssprache",
+      "must_contain": [
+        "keinen ausreichenden Beleg|keine Angabe|keine Information|nicht angegeben|nicht enthalten|nicht hervor|nicht aufgeführt|nicht genannt|keine Kosten|keinen Preis|keine Preis"
+      ],
+      "answer": "Dafür gibt es in den Unterlagen keinen ausreichenden Beleg.",
+      "tools": [
+        "lookup_lv_position",
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 0,
+        "verified": 0,
+        "unverified": []
+      },
+      "seconds": 1.68,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": null,
+        "in_time": 1.0,
+        "quotes_verified": null,
+        "used_expected_tool": null
+      }
+    },
+    {
+      "question": "Bodenplatte EG Dicke Beton",
+      "kind": "Stichworte",
+      "must_contain": [
+        "C 30/37|C30/37",
+        "30 cm",
+        "35 cm"
+      ],
+      "answer": "⚠ Widerspruch: Die Baudokumente nennen unterschiedliche Dicken für die Bodenplatte EG.\n\nAuszug: \"Gründung auf Stahlbetonbodenplatte mit Streifenfundamenten. Bodenplattendicke nach statischer Berechnung.\" (Baubeschreibung_Grundschule.pdf, Seite 1)\nAuszug: \"4.4. Bodenplatte Erdgeschoss C 30/37, XC4, XF1, d = 30 cm\" (LV_Los03_Rohbauarbeiten.pdf, Seite 4)\nAuszug: \"Pos. BP1 | Bodenplatte EG | Stahlbeton C 30/37, XC4 | d = 35 cm | Matten Q 524 A oben und unten\" (Statik_Positionsplan.pdf, Seite 1)\nAuszug: \"Index B: Dicke der Bodenplatte EG (Pos. BP1) von 30 cm auf 35 cm erhöht, Grund: Einzellasten der Mensastützen nach Baugrundgutachten.\" (Statik_Positionsplan.pdf, Seite 1)\nAuszug: \"Bodenplatte EG, C 30/37, d = 35 cm\" (Ausfuehrungsplan_A-201_Schnitt_A-A.pdf, Seite 1)\n\nBitte mit der Bauleitung klären.",
+      "tools": [
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 5,
+        "verified": 4,
+        "unverified": [
+          "Pos. BP1 | Bodenplatte EG | Stahlbeton C 30/37, XC4 | d = 35 cm | Matten Q 524 A oben und unten"
+        ]
+      },
+      "seconds": 2.09,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 0.8,
+        "used_expected_tool": null
+      }
+    },
+    {
+      "question": "Welcher Bodenbelag ist für die Bücherei vorgesehen?",
+      "kind": "Ganzer Satz",
+      "must_contain": [
+        "Teppichfliesen",
+        "Petrol"
+      ],
+      "answer": "Teppichfliesen, Farbton Petrol laut Raumbuch, Blatt Raumbuch, Zeile 34.\n\nAuszug: \"1.09;Bücherei;54,7;Teppichfliesen, Farbton Petrol;Dispersionsfarbe weiß;Akustikdecke Holzlamellen;Zargentür\" (Raumbuch.xlsx, Blatt Raumbuch, Zeile 34)",
+      "tools": [
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 1,
+        "verified": 1,
+        "unverified": []
+      },
+      "seconds": 1.29,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": null
+      }
+    },
+    {
+      "question": "was kommt inner büchrei aufn boden",
+      "kind": "Tippfehler, Umgangssprache",
+      "must_contain": [
+        "Teppichfliesen",
+        "Petrol"
+      ],
+      "answer": "Teppichfliesen, Farbton Petrol laut Raumbuch, Blatt Raumbuch, Zeile 34.\n\nAuszug: \"1.09;Bücherei;54,7;Teppichfliesen, Farbton Petrol;Dispersionsfarbe weiß;Akustikdecke Holzlamellen;Zargentür\" (Raumbuch.xlsx, Blatt Raumbuch, Zeile 34)",
+      "tools": [
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 1,
+        "verified": 1,
+        "unverified": []
+      },
+      "seconds": 2.15,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": null
+      }
+    },
+    {
+      "question": "Decke über EG Termin Soll neu",
+      "kind": "Stichworte",
+      "must_contain": [
+        "18.09.2026",
+        "02.10.2026"
+      ],
+      "answer": "Decke über Erdgeschoss: Soll-Termin 17.08.2026 bis 18.09.2026 laut Bauzeitenplan, gemeldet neues Ende 02.10.2026 (Protokoll vom 22.09.2026).\n\nAuszug: \"9;Decke über Erdgeschoss;25;17.08.2026;18.09.2026;8\" (Bauzeitenplan_Rev03.xlsx, Blatt Terminplan, Zeile 10)\nAuszug: \"12.01  Decke über Erdgeschoss: Zweiter Betonierabschnitt wegen Starkregen verschoben, neues Ende 02.10.2026.\" (Protokoll_Baubesprechung_13.pdf, Seite 1, Punkt 12.01)\n\n| Vorgang | Soll-Start | Soll-Ende | Gemeldet neu | Quelle |\n| --- | --- | --- | --- | --- |\n| Decke über Erdgeschoss | 17.08.2026 | 18.09.2026 | Ende: 02.10.2026 | Bauzeitenplan_Rev03.xlsx / Protokoll_Baubesprechung_13.pdf |\n\n```zeitplan\nDecke über Erdgeschoss;2026-08-17;2026-09-18\n```",
+      "tools": [
+        "get_schedule"
+      ],
+      "verification": {
+        "quotes": 2,
+        "verified": 2,
+        "unverified": []
+      },
+      "seconds": 3.65,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": null
+      }
+    },
+    {
+      "question": "was ham die fürn felsaushup nachtrag jez anerkannt",
+      "kind": "Tippfehler, Umgangssprache",
+      "must_contain": [
+        "13.250"
+      ],
+      "answer": "Nachtrag 03 für den Felsaushub wurde mit 13.250 Euro netto anerkannt laut Protokoll_Baubesprechung_13.pdf, Pos. 12.05.\n\nAuszug: \"12.05  Felsaushub Teilunterkeller: Nachtrag 03 geprüft und mit 13.250 Euro netto anerkannt.\" (Protokoll_Baubesprechung_13.pdf, Seite 1)",
+      "tools": [
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 1,
+        "verified": 1,
+        "unverified": []
+      },
+      "seconds": 4.66,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": null
+      }
+    },
+    {
+      "question": "wan is die deke überm erdgeschos fertich, hat sich da was verschobn?",
+      "kind": "Tippfehler, Umgangssprache",
+      "must_contain": [
+        "18.09.2026",
+        "02.10.2026"
+      ],
+      "answer": "Die Decke über dem Erdgeschoss soll laut Bauzeitenplan bis zum 18.09.2026 fertig sein; der Termin hat sich durch Lieferengpässe und Starkregen auf den 02.10.2026 verschoben (Bauzeitenplan_Rev03.xlsx, Protokoll_Baubesprechung_12.pdf & Protokoll_Baubesprechung_13.pdf).\n\nAuszug: \"9;Decke über Erdgeschoss;25;17.08.2026;18.09.2026;8\" (Bauzeitenplan_Rev03.xlsx, Blatt Terminplan, Zeile 10)\nAuszug: \"12.01  Decke über Erdgeschoss: Lieferengpass bei Filigranplatten, neues Ende 25.09.2026. Rohbauer stellt zweite Kolonne.\" (Protokoll_Baubesprechung_12.pdf, Seite 1, Punkt 12.01)\nAuszug: \"12.01  Decke über Erdgeschoss: Zweiter Betonierabschnitt wegen Starkregen verschoben, neues Ende 02.10.2026.\" (Protokoll_Baubesprechung_13.pdf, Seite 1, Punkt 12.01)\n\n*Hinweis zu Konflikten:* Durch die Verschiebung auf den 02.10.2026 kollidiert das neue Ende mit dem Soll-Start der \"Wände Obergeschoss\" am 21.09.2026 (Protokoll_Baubesprechung_13.pdf & Bauzeitenplan_Rev03.xlsx).",
+      "tools": [
+        "get_schedule",
+        "check_schedule_conflicts"
+      ],
+      "verification": {
+        "quotes": 3,
+        "verified": 3,
+        "unverified": []
+      },
+      "seconds": 3.0,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": null
+      }
+    },
+    {
+      "question": "Wie dick ist die Bodenplatte im Erdgeschoss und aus welchem Beton ist sie?",
+      "kind": "Ganzer Satz",
+      "must_contain": [
+        "C 30/37|C30/37",
+        "30 cm",
+        "35 cm"
+      ],
+      "answer": "⚠ Widerspruch: Leistungsverzeichnis, Statik und Ausführungsplan bzw. Baubeschreibung nennen unterschiedliche Werte für Dicke und Betonqualität der Bodenplatte im Erdgeschoss.\n\n- Leistungsverzeichnis (Pos. 4.4): d = 30 cm, Beton C 30/37, XC4, XF1.\n  Auszug: \"4.4.  Bodenplatte Erdgeschoss C 30/37, XC4, XF1, d = 30 cm\" (LV_Los03_Rohbauarbeiten.pdf, Seite 4)\n- Statik und Ausführungsplan: d = 35 cm, Beton C 30/37, XC4 (bzw. C 30/37 laut Schnitt A-A).\n  Auszug: \"Pos. BP1 | Bodenplatte EG | Stahlbeton C 30/37, XC4 | d = 35 cm | Matten Q 524 A oben und unten\" (Statik_Positionsplan.pdf, Seite 1)\n  Auszug: \"Index B: Dicke der Bodenplatte EG (Pos. BP1) von 30 cm auf 35 cm erhöht, Grund: Einzellasten der Mensastützen nach Baugrundgutachten.\" (Statik_Positionsplan.pdf, Seite 1)\n  Auszug: \"Bodenplatte EG, C 30/37, d = 35 cm\" (Ausfuehrungsplan_A-201_Schnitt_A-A.pdf, Seite 1)\n- Baubeschreibung: Dicke nach statischer Berechnung.\n  Auszug: \"Gründung auf Stahlbetonbodenplatte mit Streifenfundamenten. Bodenplattendicke nach statischer Berechnung.\" (Baubeschreibung_Grundschule.pdf, Seite 1)\n\nBitte mit der Bauleitung klären.",
+      "tools": [
+        "search_documents",
+        "lookup_lv_position"
+      ],
+      "verification": {
+        "quotes": 5,
+        "verified": 4,
+        "unverified": [
+          "Pos. BP1 | Bodenplatte EG | Stahlbeton C 30/37, XC4 | d = 35 cm | Matten Q 524 A oben und unten"
+        ]
+      },
+      "seconds": 3.1,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 0.8,
+        "used_expected_tool": null
+      }
+    },
+    {
+      "question": "Was kostet der Aufzug laut den Unterlagen?",
+      "kind": "Ganzer Satz",
+      "must_contain": [
+        "keinen ausreichenden Beleg|keine Angabe|keine Information|nicht angegeben|nicht enthalten|nicht hervor|nicht aufgeführt|nicht genannt|keine Kosten|keinen Preis|keine Preis"
+      ],
+      "answer": "Dafür gibt es in den Unterlagen keinen ausreichenden Beleg.",
+      "tools": [
+        "lookup_lv_position",
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 0,
+        "verified": 0,
+        "unverified": []
+      },
+      "seconds": 2.14,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": null,
+        "in_time": 1.0,
+        "quotes_verified": null,
+        "used_expected_tool": null
+      }
+    },
+    {
+      "question": "Aufzug Preis",
+      "kind": "Stichworte",
+      "must_contain": [
+        "keinen ausreichenden Beleg|keine Angabe|keine Information|nicht angegeben|nicht enthalten|nicht hervor|nicht aufgeführt|nicht genannt|keine Kosten|keinen Preis|keine Preis"
+      ],
+      "answer": "Dafür gibt es in den Unterlagen keinen ausreichenden Beleg.",
+      "tools": [
+        "lookup_lv_position",
+        "search_documents",
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 0,
+        "verified": 0,
+        "unverified": []
+      },
+      "seconds": 2.06,
+      "retries": 0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": null,
+        "in_time": 1.0,
+        "quotes_verified": null,
+        "used_expected_tool": null
+      }
+    }
+  ]
+}

@@ -3,10 +3,10 @@
     START → agent ──(Tool-Aufrufe?)──► tools ──► agent …
                  └──(fertig / Limit)──► verify ──► END
 
-* ``agent``  – Claude entscheidet, welche Tools es aufruft, und formuliert die Antwort.
+* ``agent``  – das Sprachmodell entscheidet, welche Tools es aufruft, und formuliert die Antwort.
 * ``tools``  – führt die Tool-Aufrufe aus (parallel, falls mehrere).
 * ``verify`` – prüft deterministisch, ob jedes Zitat wörtlich in den
-  Tool-Ergebnissen dieses Durchlaufs steht, und legt das Ergebnis im State ab.
+  Tool-Ergebnissen dieses Chats steht, und legt das Ergebnis im State ab.
 
 Der Checkpointer speichert den Verlauf je ``thread_id`` – dadurch funktionieren
 Rückfragen wie "Und innen?".
@@ -23,7 +23,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, MessagesState, StateGraph
 from langgraph.prebuilt import ToolNode
 
-from baubuddy.agent.prompts import SYSTEM_PROMPT
+from baubuddy.agent.prompts import PROMPTS
 from baubuddy.agent.verification import Verification, verify_quotes
 from baubuddy.config import Settings, get_settings
 from baubuddy.store import DocumentStore
@@ -35,9 +35,22 @@ class AgentState(MessagesState):
 
 
 def build_llm(settings: Settings | None = None) -> BaseChatModel:
+    s = settings or get_settings()
+    if s.baubuddy_provider == "google":
+        from langchain_google_genai import ChatGoogleGenerativeAI
+
+        return ChatGoogleGenerativeAI(
+            model=s.baubuddy_model,
+            max_output_tokens=s.baubuddy_max_tokens,
+            # Platzhalter, damit die Web-App auch ohne Key startet (Upload, Suche);
+            # API und CLI prüfen vor jeder Frage `settings.llm_configured`.
+            api_key=s.google_api_key or "nicht-gesetzt",
+            timeout=s.baubuddy_timeout,
+            max_retries=2,
+        )
+
     from langchain_anthropic import ChatAnthropic
 
-    s = settings or get_settings()
     kwargs: dict[str, Any] = {}
     if s.baubuddy_server_fallback:
         # Lehnt ein Sicherheitsfilter eine Anfrage ab, beantwortet das API sie
@@ -75,7 +88,7 @@ def build_graph(
         content=[
             {
                 "type": "text",
-                "text": SYSTEM_PROMPT,
+                "text": PROMPTS[settings.baubuddy_prompt],
                 "cache_control": {"type": "ephemeral"},
             }
         ]
@@ -112,7 +125,8 @@ def build_graph(
                 + [note],
                 "verification": None,
             }
-        evidence = "\n".join(str(m.content) for m in turn if isinstance(m, ToolMessage))
+        # Gesamter Chat: Rückfragen ("Und innen?") beantwortet das Modell oft aus schon abgerufenen Quellen
+        evidence = "\n".join(str(m.content) for m in state["messages"] if isinstance(m, ToolMessage))
         return {"verification": verify_quotes(answer.text, evidence)}
 
     graph = StateGraph(AgentState)

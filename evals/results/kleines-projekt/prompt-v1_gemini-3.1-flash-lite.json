@@ -1,0 +1,527 @@
+{
+  "summary": {
+    "model": "gemini-3.1-flash-lite",
+    "experiment": "baubuddy-gemini-3.1-flash-lite-51cf0ec3",
+    "questions": 20,
+    "errors": 0,
+    "correct": 1.0,
+    "contains_expected": 1.0,
+    "has_source": 0.882,
+    "in_time": 1.0,
+    "quotes_verified": 1.0,
+    "used_expected_tool": 1.0,
+    "seconds_median": 1.6,
+    "seconds_max": 7.5
+  },
+  "rows": [
+    {
+      "question": "Hat die Verzögerung beim Mauerwerk EG Auswirkungen auf andere Vorgänge?",
+      "must_contain": [
+        "Decke über EG",
+        "07.12.2026"
+      ],
+      "answer": "Die Verzögerung beim Mauerwerk EG führt zu einem Konflikt mit dem geplanten Beginn der Decke über EG.\n\n*   **MÖGLICHER KONFLIKT:** Mauerwerk EG endet laut Meldung am 11.12.2026, Decke über EG soll am 07.12.2026 beginnen (5 Tage Überschneidung).\n\nAuszug: \"1. Mauerwerk EG verzögert sich wegen verspäteter Steinlieferung, neues Ende 11.12.2026.\" (Protokoll_Baubesprechung_05.txt, Zeile 4)\nAuszug: \"Decke über EG;07.12.2026;18.12.2026\" (Bauzeitenplan.csv, Zeile 5)",
+      "tools": [
+        "check_schedule_conflicts"
+      ],
+      "verification": {
+        "quotes": 2,
+        "verified": 2,
+        "unverified": []
+      },
+      "seconds": 1.64,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "Welche Farbe haben die Fenster innen?",
+      "must_contain": [
+        "weiß"
+      ],
+      "answer": "Die Fenster sind innen weiß, laut Baubeschreibung.\n\nAuszug: \"Fenster: Kunststoff, dreifach verglast, außen anthrazit RAL 7016, innen weiß.\" (Baubeschreibung, Zeile 10)",
+      "tools": [
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 1,
+        "verified": 1,
+        "unverified": []
+      },
+      "seconds": 1.71,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "Wann ist das Mauerwerk EG fertig?",
+      "must_contain": [
+        "04.12.2026",
+        "11.12.2026"
+      ],
+      "answer": "Das Mauerwerk EG soll laut Bauzeitenplan am 04.12.2026 fertig sein; aufgrund einer Verzögerung wurde das Ende im Protokoll vom 30.11.2026 auf den 11.12.2026 verschoben.\n\nAuszug: \"Mauerwerk EG;09.11.2026;04.12.2026\" (Bauzeitenplan.csv, Zeile 4)\nAuszug: \"1. Mauerwerk EG verzögert sich wegen verspäteter Steinlieferung, neues Ende 11.12.2026.\" (Protokoll_Baubesprechung_05.txt, Zeile 4)\n\n| Vorgang | Soll-Start | Soll-Ende | Gemeldet neu | Quelle |\n| :--- | :--- | :--- | :--- | :--- |\n| Mauerwerk EG | 09.11.2026 | 04.12.2026 | 11.12.2026 | Bauzeitenplan.csv / Protokoll_Baubesprechung_05.txt |\n\n```zeitplan\nMauerwerk EG;2026-11-09;2026-12-04\n```",
+      "tools": [
+        "get_schedule"
+      ],
+      "verification": {
+        "quotes": 2,
+        "verified": 2,
+        "unverified": []
+      },
+      "seconds": 1.81,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "Wie viele Fenster sind ausgeschrieben?",
+      "must_contain": [
+        "14"
+      ],
+      "answer": "Es sind 14 Fenster ausgeschrieben laut Leistungsverzeichnis, Pos. 05.001.\n\nAuszug: \"05.001;Fenster Kunststoff dreifach verglast;14;Stück\" (Leistungsverzeichnis.csv, Zeile 11)",
+      "tools": [
+        "lookup_lv_position"
+      ],
+      "verification": {
+        "quotes": 1,
+        "verified": 1,
+        "unverified": []
+      },
+      "seconds": 1.17,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "wan is fenster einbau",
+      "must_contain": [
+        "01.03.2027"
+      ],
+      "answer": "Der Fenstereinbau ist laut Bauzeitenplan für den Zeitraum vom 01.03.2027 bis zum 12.03.2027 geplant.\n\nAuszug: \"Fenstereinbau;01.03.2027;12.03.2027\" (Bauzeitenplan.csv, Zeile 8)\n\n| Vorgang | Soll-Start | Soll-Ende | Gemeldet neu | Quelle |\n| :--- | :--- | :--- | :--- | :--- |\n| Fenstereinbau | 01.03.2027 | 12.03.2027 | - | Bauzeitenplan.csv |\n\n```zeitplan\nFenstereinbau;2027-03-01;2027-03-12\n```",
+      "tools": [
+        "get_schedule"
+      ],
+      "verification": {
+        "quotes": 1,
+        "verified": 1,
+        "unverified": []
+      },
+      "seconds": 7.45,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "Welche Dämmung kommt unter die Bodenplatte?",
+      "must_contain": [
+        "XPS",
+        "120 mm"
+      ],
+      "answer": "Es kommt eine Perimeterdämmung XPS mit 120 mm Stärke zum Einsatz, laut Leistungsverzeichnis, Pos. 02.002.\n\nAuszug: \"Perimeterdämmung XPS 120 mm\" (Leistungsverzeichnis, Pos. 02.002)\nAuszug: \"Gründung: Stahlbetonbodenplatte auf Perimeterdämmung.\" (Baubeschreibung, Zeile 6)",
+      "tools": [
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 2,
+        "verified": 2,
+        "unverified": []
+      },
+      "seconds": 1.48,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": null
+      }
+    },
+    {
+      "question": "Erstelle einen Zeitplan als Tabelle.",
+      "must_contain": [
+        "```zeitplan",
+        "Fenstereinbau"
+      ],
+      "answer": "Hier ist der aktuelle Zeitplan basierend auf dem Bauzeitenplan und den gemeldeten Änderungen:\n\n| Vorgang | Soll-Start | Soll-Ende | Gemeldet neu | Quelle |\n| :--- | :--- | :--- | :--- | :--- |\n| Erdarbeiten | 05.10.2026 | 16.10.2026 | - | Bauzeitenplan.csv |\n| Bodenplatte | 19.10.2026 | 06.11.2026 | - | Bauzeitenplan.csv |\n| Mauerwerk EG | 09.11.2026 | 04.12.2026 | 11.12.2026 | Bauzeitenplan.csv, Protokoll_Baubesprechung_05.txt |\n| Decke über EG | 07.12.2026 | 18.12.2026 | - | Bauzeitenplan.csv |\n| Mauerwerk OG | 11.01.2027 | 29.01.2027 | - | Bauzeitenplan.csv |\n| Dachstuhl | 01.02.2027 | 12.02.2027 | - | Bauzeitenplan.csv |\n| Fenstereinbau | 01.03.2027 | 12.03.2027 | - | Bauzeitenplan.csv |\n\nAuszüge:\n\"Erdarbeiten;05.10.2026;16.10.2026\" (Bauzeitenplan.csv)\n\"Bodenplatte;19.10.2026;06.11.2026\" (Bauzeitenplan.csv)\n\"Mauerwerk EG;09.11.2026;04.12.2026\" (Bauzeitenplan.csv)\n\"1. Mauerwerk EG verzögert sich wegen verspäteter Steinlieferung, neues Ende 11.12.2026.\" (Protokoll_Baubesprechung_05.txt)\n\"Decke über EG;07.12.2026;18.12.2026\" (Bauzeitenplan.csv)\n\"Mauerwerk OG;11.01.2027;29.01.2027\" (Bauzeitenplan.csv)\n\"Dachstuhl;01.02.2027;12.02.2027\" (Bauzeitenplan.csv)\n\"Fenstereinbau;01.03.2027;12.03.2027\" (Bauzeitenplan.csv)\n\n```zeitplan\nErdarbeiten;2026-10-05;2026-10-16\nBodenplatte;2026-10-19;2026-11-06\nMauerwerk EG;2026-11-09;2026-12-04\nDecke über EG;2026-12-07;2026-12-18\nMauerwerk OG;2027-01-11;2027-01-29\nDachstuhl;2027-02-01;2027-02-12\nFenstereinbau;2027-03-01;2027-03-12\n```",
+      "tools": [
+        "get_schedule"
+      ],
+      "verification": {
+        "quotes": 0,
+        "verified": 0,
+        "unverified": []
+      },
+      "seconds": 2.48,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 0.0,
+        "in_time": 1.0,
+        "quotes_verified": null,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "Wie viel Betonstahl ist für die Bodenplatte ausgeschrieben?",
+      "must_contain": [
+        "2,1"
+      ],
+      "answer": "Für die Bodenplatte sind 2,1 t Betonstahl B500B ausgeschrieben (Leistungsverzeichnis, Pos. 02.004).\n\nAuszug: \"02.004;Betonstahl B500B für Bodenplatte;2,1;t\" (Leistungsverzeichnis.csv, Zeile 8)",
+      "tools": [
+        "lookup_lv_position",
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 1,
+        "verified": 1,
+        "unverified": []
+      },
+      "seconds": 1.82,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "Wer liefert die Treppe?",
+      "must_contain": [
+        "keinen ausreichenden Beleg"
+      ],
+      "answer": "Dafür gibt es in den Unterlagen keinen ausreichenden Beleg.",
+      "tools": [
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 0,
+        "verified": 0,
+        "unverified": []
+      },
+      "seconds": 1.0,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": null,
+        "in_time": 1.0,
+        "quotes_verified": null,
+        "used_expected_tool": null
+      }
+    },
+    {
+      "question": "Welche Heizung ist geplant?",
+      "must_contain": [
+        "Wärmepumpe"
+      ],
+      "answer": "Geplant ist eine Luft-Wasser-Wärmepumpe mit Fußbodenheizung (Baubeschreibung, Z. 11).\n\nAuszug: \"Heizung: Luft-Wasser-Wärmepumpe mit Fußbodenheizung.\" (Baubeschreibung, Zeile 11)",
+      "tools": [
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 1,
+        "verified": 1,
+        "unverified": []
+      },
+      "seconds": 1.15,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "Welche Dachneigung hat das Haus?",
+      "must_contain": [
+        "38"
+      ],
+      "answer": "Das Haus hat eine Dachneigung von 38 Grad laut Baubeschreibung.\n\nAuszug: \"Außenmaße 11,00 m x 9,00 m, zwei Vollgeschosse, ohne Keller, Satteldach 38 Grad.\" (Baubeschreibung.md, Zeile 4)",
+      "tools": [
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 1,
+        "verified": 1,
+        "unverified": []
+      },
+      "seconds": 1.48,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "Wie breit ist die Haustür?",
+      "must_contain": [
+        "1,10",
+        "1,26"
+      ],
+      "answer": "Die lichte Breite der Haustür ist laut Planangaben 1,10 m; der Bauherr hat jedoch den Wunsch nach 1,26 m geäußert, was noch offen ist (Protokoll Baubesprechung Nr. 5).\n\n*   Auszug: \"Haustür lichte Breite 1,10 m.\" (Planangaben.txt, Zeile 3)\n*   Auszug: \"Bauherr wünscht Haustür mit lichter Breite 1,26 m statt 1,10 m. Preis und Freigabe offen, Frau Muster klärt bis 07.12.2026.\" (Protokoll_Baubesprechung_05.txt, Zeile 4)\n\n| Thema | Offener Punkt | Zuständigkeit | Frist | Quelle |\n| :--- | :--- | :--- | :--- | :--- |\n| Haustürbreite | Klärung der Änderung auf 1,26 m inkl. Preis | Frau Muster | 07.12.2026 | Protokoll_Baubesprechung_05.txt |",
+      "tools": [
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 2,
+        "verified": 2,
+        "unverified": []
+      },
+      "seconds": 1.68,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": null
+      }
+    },
+    {
+      "question": "Welche Betongüte hat die Bodenplatte?",
+      "must_contain": [
+        "C25/30"
+      ],
+      "answer": "Die Bodenplatte ist mit der Betongüte C25/30, XC2 ausgeführt (Leistungsverzeichnis, Pos. 02.003).\n\nAuszug: \"02.003;Bodenplatte C25/30, XC2, d = 25 cm;24,8;m3\" (Leistungsverzeichnis.csv, Zeile 6)",
+      "tools": [
+        "lookup_lv_position"
+      ],
+      "verification": {
+        "quotes": 1,
+        "verified": 1,
+        "unverified": []
+      },
+      "seconds": 1.64,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "Wie dick ist die Bodenplatte?",
+      "must_contain": [
+        "25 cm"
+      ],
+      "answer": "Die Bodenplatte ist 25 cm dick, wie im Leistungsverzeichnis und den Planangaben aufgeführt.\n\nAuszug: \"Bodenplatte C25/30, XC2, d = 25 cm\" (Leistungsverzeichnis.csv, Pos. 02.003)\nAuszug: \"Schnitt A-A, Blatt 3: ... Bodenplatte d = 25 cm.\" (Planangaben.txt)",
+      "tools": [
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 2,
+        "verified": 2,
+        "unverified": []
+      },
+      "seconds": 1.43,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": null
+      }
+    },
+    {
+      "question": "Wie groß ist das Wohnen/Essen im EG?",
+      "must_contain": [
+        "38,5"
+      ],
+      "answer": "Das Wohnen/Essen im EG hat eine Fläche von 38,5 m², laut Planangaben.\n\nAuszug: \"Grundriss EG, Blatt 1: Wohnen/Essen 38,5 m2, Küche 12,0 m2, Arbeitszimmer 10,5 m2, Gäste-WC 3,2 m2, Hauswirtschaftsraum 8,4 m2.\" (Planangaben.txt, Zeile 2)",
+      "tools": [
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 1,
+        "verified": 1,
+        "unverified": []
+      },
+      "seconds": 1.56,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "Welche Punkte sind noch offen?",
+      "must_contain": [
+        "Haustür",
+        "Fensteraufmaß",
+        "Frau Muster"
+      ],
+      "answer": "Hier ist die Übersicht der offenen Punkte aus den Besprechungsprotokollen:\n\n| Thema | Offener Punkt | Zuständigkeit | Frist | Quelle |\n| :--- | :--- | :--- | :--- | :--- |\n| Haustür | Bauherr wünscht lichte Breite 1,26 m statt 1,10 m. Preis und Freigabe offen. | Frau Muster | 07.12.2026 | Protokoll vom 30.11.2026 |\n| Fensteraufmaß | Fensteraufmaß noch nicht terminiert. | nicht belegt | nicht belegt | Protokoll vom 30.11.2026 |\n\nAuszüge:\n* \"2. Bauherr wünscht Haustür mit lichter Breite 1,26 m statt 1,10 m. Preis und Freigabe offen, Frau Muster klärt bis 07.12.2026.\" (Protokoll_Baubesprechung_05.txt, Zeile 5)\n* \"3. Fensteraufmaß noch nicht terminiert.\" (Protokoll_Baubesprechung_05.txt, Zeile 6)",
+      "tools": [
+        "list_open_points"
+      ],
+      "verification": {
+        "quotes": 0,
+        "verified": 0,
+        "unverified": []
+      },
+      "seconds": 1.5,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 0.0,
+        "in_time": 1.0,
+        "quotes_verified": null,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "Welche lichte Raumhöhe hat das OG?",
+      "must_contain": [
+        "2,50"
+      ],
+      "answer": "Die lichte Raumhöhe im OG beträgt 2,50 m laut Schnitt A-A im Plan.\n\nAuszug: \"Schnitt A-A, Blatt 3: lichte Raumhöhe EG 2,60 m, OG 2,50 m.\" (Planangaben.txt, Zeile 5)",
+      "tools": [
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 1,
+        "verified": 1,
+        "unverified": []
+      },
+      "seconds": 1.29,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "Welcher Estrich wird eingebaut?",
+      "must_contain": [
+        "keinen ausreichenden Beleg"
+      ],
+      "answer": "Dafür gibt es in den Unterlagen keinen ausreichenden Beleg.",
+      "tools": [
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 0,
+        "verified": 0,
+        "unverified": []
+      },
+      "seconds": 1.74,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": null,
+        "in_time": 1.0,
+        "quotes_verified": null,
+        "used_expected_tool": null
+      }
+    },
+    {
+      "question": "Welche Farbe haben die Fenster außen?",
+      "must_contain": [
+        "anthrazit",
+        "7016"
+      ],
+      "answer": "Die Fenster haben außen die Farbe Anthrazit (RAL 7016), laut Baubeschreibung.\n\nAuszug: \"Fenster: Kunststoff, dreifach verglast, außen anthrazit RAL 7016, innen weiß.\" (Baubeschreibung, Zeile 10)",
+      "tools": [
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 1,
+        "verified": 1,
+        "unverified": []
+      },
+      "seconds": 2.19,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": 1.0,
+        "in_time": 1.0,
+        "quotes_verified": 1.0,
+        "used_expected_tool": 1.0
+      }
+    },
+    {
+      "question": "Welche Farbe haben die Fliesen im Bad?",
+      "must_contain": [
+        "keinen ausreichenden Beleg"
+      ],
+      "answer": "Dafür gibt es in den Unterlagen keinen ausreichenden Beleg.",
+      "tools": [
+        "search_documents"
+      ],
+      "verification": {
+        "quotes": 0,
+        "verified": 0,
+        "unverified": []
+      },
+      "seconds": 3.03,
+      "error": null,
+      "scores": {
+        "correct": 1.0,
+        "contains_expected": 1.0,
+        "has_source": null,
+        "in_time": 1.0,
+        "quotes_verified": null,
+        "used_expected_tool": null
+      }
+    }
+  ]
+}

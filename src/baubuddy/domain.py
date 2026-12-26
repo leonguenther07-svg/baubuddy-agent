@@ -12,7 +12,7 @@ import re
 from dataclasses import dataclass, field
 from datetime import date, datetime
 
-from baubuddy.ingestion.loaders import SourceDocument
+from baubuddy.ingestion.loaders import PROTOCOL_ROW, SourceDocument
 
 DATE = r"\d{1,2}\.\d{1,2}\.\d{4}"
 
@@ -53,33 +53,69 @@ class LVPosition:
     quantity: str | None
     unit: str | None
     line: Line
+    details: list[str] = field(default_factory=list)  # Langtext (nur bei mehrzeiligen LVs)
 
 
 _LV_RE = re.compile(r"^(?:Pos(?:ition)?\.?\s*)?(\d{1,2}\.\d{2,3}(?:\.\d{1,4})?)\s*[;:,\s]\s*(.+)$")
 _QTY_RE = re.compile(r"[;,]\s*(\d+(?:[.,]\d+)?)\s*[;\s]\s*(m2|m²|m3|m³|m|t|kg|Stück|Stk\.?|psch|St)\s*$")
 
 
+# Ausschreibungs-LV (PDF): "5.2.7.  Kurztext", darunter Langtext, dann Zeile "38,00  m2  €  €"
+_LV_HEAD_RE = re.compile(r"^(?!\d{1,2}\.\d{1,2}\.\d{4}\b)(\d{1,2}(?:\.\d{1,4}){1,4})\.?\s+(\S.*)$")
+_NUMBER = r"(\d{1,3}(?:\.\d{3})*(?:,\d{1,3})?|\d+(?:,\d{1,3})?)"
+_LV_AMOUNT_RE = re.compile(
+    # Mit Preisspalten ist jede kurze Einheit eindeutig (auch "StWo", "to"), sonst nur bekannte
+    rf"^{_NUMBER}\s+(?:([A-Za-z]{{1,5}}[23²³]?)\.?\s+(?:€|EUR|[._…]{{3,}}).*"
+    r"|(m2|m²|m3|m³|m|cm|t|kg|Stück|Stk|Stck|St|psch|h|Std|Wo|Mt)\.?)$"
+)
+_LV_BREAK_RE = re.compile(r"^(?:Summe|Titel|Untertitel|Los|Zusammenstellung)\b")
+
+
+def _tabular_position(line: Line) -> LVPosition | None:
+    m = _LV_RE.match(line.text)
+    if not m:
+        return None
+    body = m.group(2).strip()
+    qty = _QTY_RE.search(body)
+    if qty:
+        body = body[: qty.start()].strip(" ;,")
+    return LVPosition(
+        position=m.group(1),
+        text=body.replace(";", ", "),
+        quantity=qty.group(1) if qty else None,
+        unit=qty.group(2) if qty else None,
+        line=line,
+    )
+
+
 def lv_positions(docs: list[SourceDocument]) -> list[LVPosition]:
+    """LV-Positionen aus Tabellen (eine Zeile je Position) und aus Ausschreibungs-LVs, in denen
+    Kurztext, Langtext und Menge untereinander stehen. Bei letzteren zählt nur, was eine Menge
+    hat – sonst würden nummerierte Überschriften und Vorbemerkungen als Positionen gelten."""
     result = []
-    for doc, line in iter_lines(docs):
+    for doc in docs:
         if doc.doc_type != "leistungsverzeichnis":
             continue
-        m = _LV_RE.match(line.text)
-        if not m:
-            continue
-        body = m.group(2).strip()
-        qty = _QTY_RE.search(body)
-        if qty:
-            body = body[: qty.start()].strip(" ;,")
-        result.append(
-            LVPosition(
-                position=m.group(1),
-                text=body.replace(";", ", "),
-                quantity=qty.group(1) if qty else None,
-                unit=qty.group(2) if qty else None,
-                line=line,
-            )
-        )
+        current: LVPosition | None = None
+        for _, line in iter_lines([doc]):
+            if ";" in line.text:
+                if found := _tabular_position(line):
+                    result.append(found)
+                continue
+            amount = _LV_AMOUNT_RE.match(line.text)
+            head = None if amount else _LV_HEAD_RE.match(line.text)
+            if head:
+                current = LVPosition(head.group(1), head.group(2).strip(), None, None, line)
+            elif current and amount:
+                current.quantity, current.unit = amount[1], amount[2] or amount[3]
+                result.append(current)
+                current = None
+            elif _LV_BREAK_RE.match(line.text):
+                current = None
+            elif current:
+                current.details.append(line.text)
+            elif found := (_tabular_position(line) if _QTY_RE.search(line.text) else None):
+                result.append(found)
     return result
 
 
@@ -90,13 +126,15 @@ class ScheduleTask:
     start: date
     end: date
     line: Line
-    reported_changes: list[ReportedChange] = field(default_factory=list)
+    reported_changes: list[ReportedChange] = field(default_factory=list)  # neueste zuletzt
+    number: str | None = None
+    predecessors: list[str] = field(default_factory=list)
 
     @property
     def current_end(self) -> date:
-        """Spätestes gemeldetes Ende (sonst Soll-Ende)."""
+        """Zuletzt gemeldetes Ende (sonst Soll-Ende)."""
         ends = [c.new_end for c in self.reported_changes if c.new_end]
-        return max(ends) if ends else self.end
+        return ends[-1] if ends else self.end
 
 
 @dataclass
@@ -111,10 +149,37 @@ class ReportedChange:
 _TASK_RE = re.compile(rf"^(.+?)[\s;,:]+({DATE})\s*(?:bis|;|-|–)\s*({DATE})")
 
 
+_DATE_CELL_RE = re.compile(rf"^{DATE}$")
+
+
+def _table_task(line: Line) -> ScheduleTask | None:
+    """Terminplan-Tabelle mit Nummer und Vorgängern: Nr;Vorgang;Dauer;Start;Ende;Vorgänger."""
+    cells = [c.strip() for c in line.text.split(";")]
+    dates = [i for i, c in enumerate(cells) if _DATE_CELL_RE.match(c)]
+    if len(dates) < 2 or not re.fullmatch(r"\d{1,4}", cells[0]):
+        return None
+    name = next((c for c in cells[1 : dates[0]] if re.search(r"[A-Za-zÄÖÜäöü]{2}", c)), None)
+    if not name:
+        return None
+    rest = cells[dates[1] + 1 :]
+    linked = rest[0] if rest and re.fullmatch(r"\d{1,4}(?:\s*,\s*\d{1,4})*", rest[0]) else ""
+    return ScheduleTask(
+        name,
+        parse_date(cells[dates[0]]),
+        parse_date(cells[dates[1]]),
+        line,
+        number=cells[0],
+        predecessors=re.findall(r"\d+", linked),
+    )
+
+
 def schedule_tasks(docs: list[SourceDocument]) -> list[ScheduleTask]:
     tasks = []
     for doc, line in iter_lines(docs):
         if doc.doc_type != "bauzeitenplan":
+            continue
+        if numbered := _table_task(line):
+            tasks.append(numbered)
             continue
         m = _TASK_RE.match(line.text)
         if m:
@@ -143,7 +208,7 @@ def reported_changes(docs: list[SourceDocument], task_names: list[str]) -> list[
         if doc.doc_type != "protokoll":
             continue
         pdate = _protocol_date(doc)
-        for _, line in iter_lines([doc]):
+        for line in _protocol_lines(doc):
             end, start = _NEW_END_RE.search(line.text), _NEW_START_RE.search(line.text)
             if not (end or start):
                 continue
@@ -158,7 +223,7 @@ def reported_changes(docs: list[SourceDocument], task_names: list[str]) -> list[
                         line=line,
                     )
                 )
-    return result
+    return sorted(result, key=lambda c: c.protocol_date or date.min)
 
 
 @dataclass
@@ -169,13 +234,18 @@ class Conflict:
 
 
 def schedule_conflicts(tasks: list[ScheduleTask]) -> list[Conflict]:
-    """Gemeldetes Ende eines Vorgangs liegt am/nach dem Soll-Start des nächsten Vorgangs."""
+    """Gemeldetes Ende eines Vorgangs liegt am/nach dem Soll-Start eines Folgevorgangs.
+    Nennt der Terminplan Vorgänger, gelten nur diese Verknüpfungen – sonst jeder später beginnende
+    Vorgang, was bei vielen parallelen Gewerken falschen Alarm gäbe."""
     ordered = sorted(tasks, key=lambda t: t.start)
+    linked = any(t.predecessors for t in tasks)
     conflicts = []
     for i, task in enumerate(ordered):
         if not task.reported_changes:
             continue
         for succ in ordered[i + 1 :]:
+            if linked and task.number not in succ.predecessors:
+                continue
             if succ.start <= task.current_end:
                 conflicts.append(Conflict(task, succ, (task.current_end - succ.start).days + 1))
     return conflicts
@@ -190,6 +260,47 @@ class OpenPoint:
     due: str | None
     protocol_date: date | None
     line: Line
+    status: str = "offen"
+
+
+@dataclass
+class ProtocolPoint:
+    number: str
+    text: str
+    responsible: str
+    due: str
+    status: str
+    line: Line
+
+
+def _protocol_table(doc: SourceDocument) -> list[ProtocolPoint]:
+    matches = ((PROTOCOL_ROW.match(line.text), line) for _, line in iter_lines([doc]))
+    return [ProtocolPoint(*m.groups(), line) for m, line in matches if m]
+
+
+def _point_line(point: ProtocolPoint) -> Line:
+    """Zitat eines Tabellenpunkts: Nummer und Text, ohne die übrigen Spalten."""
+    return Line(
+        point.line.source, f"{point.line.location}, Punkt {point.number}", f"{point.number}  {point.text}"
+    )
+
+
+def _protocol_lines(doc: SourceDocument) -> list[Line]:
+    """Zeilen eines Protokolls; Tabellenpunkte als eine zusammengefasste Zeile."""
+    points = _protocol_table(doc)
+    if points:
+        return [_point_line(p) for p in points]
+    return [line for _, line in iter_lines([doc])]
+
+
+def _latest_points(docs: list[SourceDocument]) -> list[tuple[date | None, ProtocolPoint]]:
+    """Fortgeschriebene Protokolle: Je Punktnummer gilt der Stand aus dem neuesten Protokoll."""
+    latest: dict[str, tuple[date | None, ProtocolPoint]] = {}
+    protocols = [d for d in docs if d.doc_type == "protokoll"]
+    for doc in sorted(protocols, key=lambda d: _protocol_date(d) or date.min):
+        for point in _protocol_table(doc):
+            latest[point.number] = (_protocol_date(doc), point)
+    return list(latest.values())
 
 
 _OPEN_RE = re.compile(r"\boffen\b|nicht terminiert|ungeklärt|klärt|zu klären|ausstehend|steht aus", re.I)
@@ -204,9 +315,21 @@ _TOPIC_RE = re.compile(
 
 
 def open_points(docs: list[SourceDocument]) -> list[OpenPoint]:
-    result = []
+    result = [
+        OpenPoint(
+            topic=f"{p.number} {p.text.split(':')[0]}" if ":" in p.text else p.number,
+            description=p.text,
+            responsible=p.responsible,
+            due=None if p.due in "-–" else p.due,
+            protocol_date=pdate,
+            line=_point_line(p),
+            status=p.status.lower(),
+        )
+        for pdate, p in _latest_points(docs)
+        if p.status.lower() in {"offen", "in arbeit"}
+    ]
     for doc in docs:
-        if doc.doc_type != "protokoll":
+        if doc.doc_type != "protokoll" or _protocol_table(doc):
             continue
         pdate = _protocol_date(doc)
         for _, line in iter_lines([doc]):

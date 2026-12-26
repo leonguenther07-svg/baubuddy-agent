@@ -6,7 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from baubuddy.config import PROJECT_ROOT, get_settings
+from baubuddy.config import NO_LLM, PROJECT_ROOT, get_settings
 
 
 def _print_result(result: dict) -> None:
@@ -63,6 +63,10 @@ def main(argv: list[str] | None = None) -> int:
             store.clear()
             print("Alle Unterlagen gelöscht.")
         return 0
+
+    if not get_settings().llm_configured:
+        print(NO_LLM, file=sys.stderr)
+        return 1
 
     from baubuddy.service import BauBuddy
 

@@ -9,22 +9,36 @@ import logging
 import secrets
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
+from uuid import UUID
 
 import anthropic
+import httpx
+import httpx2
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
+from langchain_core.exceptions import (
+    ModelAuthenticationError,
+    ModelConnectionError,
+    ModelError,
+    ModelRateLimitError,
+    ModelTimeoutError,
+)
 from pydantic import BaseModel, Field
 
 from baubuddy import __version__
-from baubuddy.config import PROJECT_ROOT, get_settings
+from baubuddy.config import NO_LLM, PROJECT_ROOT, get_settings
 from baubuddy.ingestion.loaders import SUPPORTED_SUFFIXES, UnsupportedFormatError
 from baubuddy.service import BauBuddy
 
 log = logging.getLogger("baubuddy.api")
 STATIC = Path(__file__).parent / "static"
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024
+SAMPLES = {
+    "lindenweg": PROJECT_ROOT / "data" / "sample",
+    "grundschule": PROJECT_ROOT / "data" / "grundschule",
+}
 
 state: dict[str, BauBuddy] = {}
 
@@ -39,7 +53,7 @@ def bot() -> BauBuddy:
 async def lifespan(_: FastAPI):
     b = bot()
     if b.settings.baubuddy_load_sample_on_start and not b.store.documents():
-        b.store.add_directory(PROJECT_ROOT / "data" / "sample")
+        b.store.add_directory(SAMPLES["lindenweg"])
         log.info("Beispielprojekt geladen")
     yield
 
@@ -94,7 +108,8 @@ def health() -> dict:
         "status": "ok",
         "version": __version__,
         "model": b.settings.baubuddy_model,
-        "llm_configured": bool(b.settings.anthropic_api_key),
+        "provider": b.settings.baubuddy_provider,
+        "llm_configured": b.settings.llm_configured,
         "tracing": b.tracing,
         "langsmith_project": b.settings.langsmith_project if b.tracing else None,
         "embeddings": b.settings.baubuddy_embeddings,
@@ -150,9 +165,32 @@ def delete_document(name: str) -> dict:
 
 
 @app.post("/api/demo")
-def load_demo() -> dict:
-    docs = bot().store.add_directory(PROJECT_ROOT / "data" / "sample")
-    return {"added": [_doc_info(d) for d in docs]}
+def load_demo(project: Literal["lindenweg", "grundschule"] = "lindenweg") -> dict:
+    """Lädt ein Beispielprojekt und entfernt das jeweils andere, damit sich die Angaben nicht
+    vermischen. Selbst hochgeladene Dateien bleiben."""
+    store = bot().store
+    for name, folder in SAMPLES.items():
+        if name != project:
+            for file in folder.iterdir():
+                store.remove(file.name)
+    return {"added": [_doc_info(d) for d in store.add_directory(SAMPLES[project])]}
+
+
+class FeedbackRequest(BaseModel):
+    run_id: UUID
+    stars: int = Field(ge=1, le=5)
+    question: str = Field(default="", max_length=4000)
+
+
+@app.post("/api/feedback")
+def add_feedback(req: FeedbackRequest) -> dict:
+    b = bot()
+    return b.feedback.add(str(req.run_id), req.stars, req.question, b.settings.baubuddy_model)
+
+
+@app.get("/api/feedback")
+def feedback_summary() -> dict:
+    return bot().feedback.summary()
 
 
 def _sse(event: dict) -> str:
@@ -173,6 +211,14 @@ async def chat(req: ChatRequest) -> StreamingResponse:
                 }
             )
             return
+        if not b.settings.llm_configured:
+            yield _sse(
+                {
+                    "type": "error",
+                    "message": NO_LLM,
+                }
+            )
+            return
         try:
             async for event in b.astream(req.question, thread_id):
                 yield _sse(event)
@@ -189,6 +235,29 @@ async def chat(req: ChatRequest) -> StreamingResponse:
         except anthropic.APIStatusError as exc:
             log.exception("API-Fehler")
             yield _sse({"type": "error", "message": f"Claude-API-Fehler {exc.status_code}."})
+        except ModelRateLimitError:
+            yield _sse(
+                {
+                    "type": "error",
+                    "message": "Kontingent des Sprachmodells erreicht (pro Minute oder Tag) – später erneut fragen.",
+                }
+            )
+        except (ModelTimeoutError, httpx.TimeoutException, httpx2.TimeoutException):
+            yield _sse(
+                {
+                    "type": "error",
+                    "message": "Das Sprachmodell antwortet gerade nicht (überlastet) – bitte erneut versuchen.",
+                }
+            )
+        except ModelConnectionError:
+            yield _sse({"type": "error", "message": "Sprachmodell nicht erreichbar (Netzwerk prüfen)."})
+        except ModelError as exc:
+            # Google meldet einen falschen Key als 400 INVALID_ARGUMENT statt als 401
+            if isinstance(exc, ModelAuthenticationError) or "API key not valid" in str(exc):
+                yield _sse({"type": "error", "message": "API-Key ungültig (.env prüfen)."})
+            else:
+                log.exception("Fehler vom Sprachmodell")
+                yield _sse({"type": "error", "message": "Fehler vom Sprachmodell – Details im Server-Log."})
         except Exception:
             log.exception("Agent-Fehler")
             yield _sse({"type": "error", "message": "Interner Fehler im Agenten – Details im Server-Log."})

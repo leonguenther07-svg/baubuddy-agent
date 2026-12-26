@@ -69,3 +69,10 @@ def test_store_remove_and_reingest(store):
     # erneutes Hochladen derselben Datei ersetzt sie, statt zu duplizieren
     store.add_path(SAMPLE_DIR / "Planangaben.txt")
     assert store.chunk_count() == n
+
+
+def test_search_labels_each_line_with_its_location(store):
+    """Fundstellen kommen aus der Datei, nicht vom Modell."""
+    tool = next(t for t in build_tools(store) if t.name == "search_documents")
+    result = tool.invoke({"query": "Filigrandecke", "doc_type": "leistungsverzeichnis"})
+    assert "[Zeile 10] 04.001;Filigrandecke über EG" in result

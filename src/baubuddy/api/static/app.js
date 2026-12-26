@@ -65,7 +65,17 @@ function gantt(lines) {
   return box;
 }
 
+/* Manche Antworten enthalten LaTeX ("$d = 30\text{ cm}$"); hier genügt normaler Text. */
+function plainMath(t) {
+  const signs = { times: "×", cdot: "·", le: "≤", leq: "≤", ge: "≥", geq: "≥", approx: "≈", pm: "±" };
+  return t.replace(/\$([^$\n]{1,80})\$/g, (_, m) => m
+    .replace(/\\(?:text|mathrm)\{([^}]*)\}/g, "$1")
+    .replace(/\\([a-z]+)\s?/g, (all, name) => signs[name] ? signs[name] + " " : all)
+    .replace(/\^\{?2\}?/g, "²").replace(/\^\{?3\}?/g, "³").replace(/_\{?(\w+)\}?/g, "$1").replace(/\\ /g, " ").replace(/\{,\}/g, ","));
+}
+
 function md(box, text) {
+  text = plainMath(text);
   box.textContent = "";
   const L = text.split("\n");
   const cells = (l) => l.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
@@ -116,6 +126,36 @@ function bubble(text, user) {
   return { root: d, body };
 }
 
+// ---------------------------------------------------------------- Bewertung
+function showRating(s) {
+  $("rating").textContent = s.count
+    ? "Bewertung bisher: " + s.average.toLocaleString("de-DE") + " von 5 (" + s.count + ")" : "";
+}
+
+function stars(runId, question) {
+  const box = el("div", undefined, "stars"), label = el("span", "War das hilfreich?", "n");
+  box.setAttribute("role", "group"); box.setAttribute("aria-label", "Antwort bewerten");
+  box.append(label);
+  const buttons = [1, 2, 3, 4, 5].map((n) => {
+    const b = el("button", "★"); b.type = "button";
+    b.setAttribute("aria-label", n + " von 5 Sternen");
+    b.onclick = async () => {
+      buttons.forEach((x, i) => { x.classList.toggle("on", i < n); x.setAttribute("aria-pressed", i === n - 1); });
+      try {
+        const r = await fetch("/api/feedback", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ run_id: runId, stars: n, question }),
+        });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        label.textContent = "Danke für die Bewertung"; showRating(await r.json());
+      } catch { label.textContent = "Bewertung nicht gespeichert – bitte erneut versuchen"; }
+    };
+    box.append(b);
+    return b;
+  });
+  return box;
+}
+
 function setStatus(t) { $("status").textContent = t || ""; }
 
 async function ask(q) {
@@ -161,8 +201,11 @@ async function ask(q) {
           const v = ev.data, ok = !v.unverified.length;
           meta.append(el("span", (ok ? "✓ " : "⚠ ") + v.verified + "/" + v.quotes + " Zitate wörtlich belegt", "tag " + (ok ? "ok" : "warn")));
           if (!ok) a.root.append(el("div", "Nicht wörtlich in den Unterlagen gefunden – bitte am Original prüfen: " + v.unverified.join(" | "), "warnbox"));
+        } else if (ev.type === "verification" && ev.data && tools.size && !/keinen ausreichenden Beleg/.test(text)) {
+          meta.append(el("span", "⚠ ohne wörtlichen Auszug – am Original prüfen", "tag warn"));
         } else if (ev.type === "done") {
           threadId = ev.thread_id; sessionStorage.setItem("baubuddy-thread", threadId);
+          a.root.append(stars(ev.run_id, q));
         } else if (ev.type === "error") {
           md(a.body, ev.message);
         }
@@ -186,6 +229,7 @@ async function loadDocs() {
   const docs = await (await fetch("/api/documents")).json();
   $("count").textContent = docs.length ? docs.length + " Unterlage(n) geladen" : "Keine Unterlagen geladen";
   $("docs").textContent = "";
+  showChips(docs);
   docs.forEach((d) => {
     const row = el("div", undefined, "doc");
     row.append(el("b", d.name), el("small", (TYPE_LABELS[d.doc_type] || d.doc_type) + " · " + d.sections + " Abschnitte"));
@@ -232,21 +276,32 @@ $("file").onchange = (e) => { upload([...e.target.files]); e.target.value = ""; 
 $("drop").ondragover = (e) => { e.preventDefault(); $("drop").classList.add("over"); };
 $("drop").ondragleave = () => $("drop").classList.remove("over");
 $("drop").ondrop = (e) => { e.preventDefault(); $("drop").classList.remove("over"); upload([...e.dataTransfer.files]); };
-$("demo").onclick = async () => {
-  setStatus("Lade Beispielprojekt …");
-  await fetch("/api/demo", { method: "POST" });
-  setStatus("Beispielprojekt geladen (frei erfundene Unterlagen).");
-  loadDocs();
-};
+document.querySelectorAll("[data-demo]").forEach((b) => {
+  b.onclick = async () => {
+    setStatus("Lade Beispielprojekt …");
+    const r = await fetch("/api/demo?project=" + b.dataset.demo, { method: "POST" });
+    setStatus(r.ok ? b.textContent + " geladen (frei erfundene Unterlagen)." : "Laden fehlgeschlagen.");
+    $("newchat").click();
+    loadDocs();
+  };
+});
 $("newchat").onclick = () => {
   threadId = null; sessionStorage.removeItem("baubuddy-thread");
   $("chat").textContent = ""; bubble("Neuer Chat gestartet. Was möchtest du wissen?");
 };
 
-["Betongüte Bodenplatte?", "Farbe der Fenster?", "Und innen?", "Welche Punkte sind noch offen?",
- "Wann ist das Mauerwerk EG fertig?", "Erstelle einen Zeitplan als Tabelle."].forEach((t) => {
-  const b = el("button", t); b.type = "button"; b.onclick = () => ask(t); $("chips").append(b);
-});
+const CHIPS = {
+  lindenweg: ["Betongüte Bodenplatte?", "Farbe der Fenster?", "Und innen?", "Welche Punkte sind noch offen?",
+    "Wann ist das Mauerwerk EG fertig?", "Erstelle einen Zeitplan als Tabelle."],
+  grundschule: ["Wie dick ist die Bodenplatte im EG?", "Welche Punkte sind noch offen?", "Bodenbelag Bücherei?",
+    "Wann ist die Decke über Erdgeschoss fertig?", "Folgen der späten Fenstermontage?", "Was kostet der Aufzug?"],
+};
+function showChips(docs) {
+  $("chips").textContent = "";
+  CHIPS[docs.some((d) => d.name === "Raumbuch.xlsx") ? "grundschule" : "lindenweg"].forEach((t) => {
+    const b = el("button", t); b.type = "button"; b.onclick = () => ask(t); $("chips").append(b);
+  });
+}
 
 (async () => {
   show("ask");
@@ -256,7 +311,10 @@ $("newchat").onclick = () => {
     $("mode").textContent = "KI-Agent: " + h.model;
     $("sideinfo").textContent = "LangGraph-Agent · Chroma-Vektor-DB (" + h.embeddings + ")" +
       (h.tracing ? " · LangSmith: " + h.langsmith_project : " · Tracing aus") +
-      (h.llm_configured ? "" : " · ⚠ ANTHROPIC_API_KEY fehlt");
+      (h.llm_configured ? "" : " · ⚠ kein Sprachmodell konfiguriert");
+    $("privacy").textContent = "Zum Beantworten werden relevante Textauszüge an " +
+      (h.provider === "google" ? "Google (Gemini)" : "Claude") + " gesendet.";
+    showRating(await (await fetch("/api/feedback")).json());
   } catch { $("mode").textContent = "Server nicht erreichbar"; }
   loadDocs();
 })();
